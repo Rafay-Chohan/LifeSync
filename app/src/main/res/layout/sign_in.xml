@@ -1,47 +1,63 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/signInRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    tools:context=".SignIn"
-    android:padding="10dp"
-    android:layout_marginBottom="150dp">
-    <ImageView
-        android:id="@+id/icon"
-        android:layout_width="189dp"
-        android:layout_height="160dp"
-        android:src="@drawable/splash"
-        android:layout_gravity="center"
-        android:layout_margin="10dp">
-    </ImageView>
-    <RelativeLayout
-        android:layout_width="wrap_content"
+    android:background="?attr/colorSurface"
+    tools:context=".SignIn">
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_margin="10dp">
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp">
+
         <ImageView
-            android:id="@+id/imageView"
+            android:id="@+id/logo"
+            android:layout_width="200dp"
+            android:layout_height="170dp"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitCenter"
+            android:src="@drawable/splash" />
+
+        <TextView
+            android:id="@+id/tagline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:srcCompat="@drawable/google"
-            android:layout_gravity="center"
-            android:layout_margin="10dp"/>
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/signIn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/rectangle"
+            android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Sign in with Google"
-            android:paddingLeft="50dp"
-            android:paddingRight="10dp"
-            android:textSize="18sp"
+            android:text="@string/sign_in_tagline"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-            >
-        </androidx.appcompat.widget.AppCompatButton>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/signIn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="40dp"
+            android:text="@string/sign_in_with_google"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurface"
+            app:icon="@drawable/google"
+            app:iconGravity="textStart"
+            app:iconPadding="12dp"
+            app:iconSize="22dp"
+            app:iconTint="@null"
+            app:shapeAppearance="@style/ShapeAppearance.LifeSync.Full"
+            app:strokeColor="?attr/colorOutlineVariant" />
 
-    </RelativeLayout>
-
-</LinearLayout>
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:visibility="invisible"
+            app:indicatorSize="28dp" />
+    </LinearLayout>
+</FrameLayout>

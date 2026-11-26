@@ -1,124 +1,167 @@
 package com.example.lifesync;
 
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.fragment.app.FragmentManager;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.fragment.app.FragmentTransaction;
 
-import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.os.Handler;
-import android.view.View;
-import android.os.Bundle;
-import android.widget.Toast;
-
+import com.example.lifesync.core.Auth;
 import com.example.lifesync.databinding.ActivityMainBinding;
-import com.example.lifesync.model.ViewPagerAdapter;
-import com.google.android.material.badge.BadgeDrawable;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
+import com.example.lifesync.ui.home.HomeFragment;
 
+/**
+ * App shell: five tabs in a Material 3 bottom bar. Each tab's fragment is created once and then
+ * shown/hidden, so switching tabs keeps scroll position and doesn't reload data.
+ */
 public class MainActivity extends AppCompatActivity {
-    private boolean doubleBackToExitPressedOnce = false;
-    ActivityMainBinding binding;
-    TabLayout tabLayout;
-    ViewPager2 viewPager2;
-    ViewPagerAdapter adapter;
-    private SharedPreferences sharedPreferences;
-    private static final String PREFS_NAME = "user_prefs";
-    private static final String KEY_DARK_MODE = "dark_mode";
-    int currentTab = 0;
+
+    /** Extra used by notifications/widget to open a specific tab, e.g. "tasks". */
+    public static final String EXTRA_OPEN_TAB = "fragment";
+
+    private static final String STATE_SELECTED = "selected_tab";
+
+    private ActivityMainBinding binding;
+    private OnBackPressedCallback backToHome;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
 
+        // Route before inflating anything, so no screen queries Firestore without a user.
+        if (Auth.currentUser() == null) {
+            startActivity(new Intent(this, SignIn.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
+            return;
+        }
+
+        EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        applyInsets();
 
-        init();
-
-        new TabLayoutMediator(
-                tabLayout,
-                viewPager2,
-                new TabLayoutMediator.TabConfigurationStrategy() {
-                    @Override
-                    public void onConfigureTab(@NonNull TabLayout.Tab tab, int position) {
-                        switch (position)
-                        {
-                            case 0:
-                                tab.setIcon(R.drawable.icon_task_manager);
-                                break;
-                            case 1:
-                                tab.setIcon(R.drawable.icon_budget_tracker);
-                                break;
-                            case 2:
-                                tab.setIcon(R.drawable.icon_journal);
-                                break;
-                            case 3:
-                                tab.setIcon(R.drawable.icon_profile_tab);
-                                break;
-                        }
-                    }
-                }
-        ).attach();
-
-        viewPager2.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                currentTab = position;
-            }
+        binding.bottomNav.setOnItemSelectedListener(item -> {
+            showTab(item.getItemId());
+            return true;
+        });
+        binding.bottomNav.setOnItemReselectedListener(item -> { /* no-op */ });
+        binding.refresh.setOnClickListener(v -> {
+            Fragment current = currentFragment();
+            if (current instanceof RefreshableFragment) ((RefreshableFragment) current).refreshContent();
         });
 
-        OnBackPressedCallback callback = new OnBackPressedCallback(true) {
+        backToHome = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                if (doubleBackToExitPressedOnce) {
-                    finishAffinity();
-                    return;
-                }
-                doubleBackToExitPressedOnce = true;
-                Toast.makeText(MainActivity.this, "Press again to exit", Toast.LENGTH_SHORT).show();
-                new Handler().postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
+                binding.bottomNav.setSelectedItemId(R.id.nav_home);
             }
         };
-        getOnBackPressedDispatcher().addCallback(this, callback);
+        getOnBackPressedDispatcher().addCallback(this, backToHome);
 
-        String fragmentTag = "f" + viewPager2.getCurrentItem();
-        findViewById(R.id.refresh).setOnClickListener(v -> {
-            Fragment fragment = getSupportFragmentManager()
-                    .findFragmentByTag("f" + viewPager2.getCurrentItem());
-
-            if (fragment instanceof RefreshableFragment) {
-                ((RefreshableFragment) fragment).refreshContent();
-            }
-        });
+        int initial = savedInstanceState != null
+                ? savedInstanceState.getInt(STATE_SELECTED, R.id.nav_home)
+                : tabFromIntent(getIntent());
+        binding.bottomNav.setSelectedItemId(initial);
+        showTab(initial);
     }
-    private void init(){
-        tabLayout = findViewById(R.id.tabLayout);
-        viewPager2 = findViewById(R.id.viewpager2);
-        adapter = new ViewPagerAdapter(this);
-        viewPager2.setAdapter(adapter);
-        sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
-        boolean isDarkMode = sharedPreferences.getBoolean(KEY_DARK_MODE, false);
-        AppCompatDelegate.setDefaultNightMode(isDarkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
-    }
     @Override
-    protected void onStart() {
-        super.onStart();
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if(user == null){
-            Intent intent = new Intent(MainActivity.this, SignIn.class);
-            startActivity(intent);
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        if (binding != null && intent.hasExtra(EXTRA_OPEN_TAB)) {
+            binding.bottomNav.setSelectedItemId(tabFromIntent(intent));
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (binding != null) outState.putInt(STATE_SELECTED, binding.bottomNav.getSelectedItemId());
+    }
+
+    private void showTab(@IdRes int id) {
+        FragmentManager fm = getSupportFragmentManager();
+        String tag = tagFor(id);
+        Fragment target = fm.findFragmentByTag(tag);
+        FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
+        for (Fragment f : fm.getFragments()) {
+            if (f != target && f.isAdded() && !f.isHidden()) tx.hide(f);
+        }
+        if (target == null) {
+            tx.add(R.id.fragmentContainer, createFragment(id), tag);
+        } else {
+            tx.show(target);
+        }
+        tx.commitNow();
+
+        boolean legacyTab = id == R.id.nav_tasks || id == R.id.nav_budget || id == R.id.nav_journal;
+        binding.refresh.setVisibility(legacyTab ? View.VISIBLE : View.GONE);
+        backToHome.setEnabled(id != R.id.nav_home);
+    }
+
+    /** Switches tab; with {@code openAdd}, also opens that tab's "add" sheet (used by Home quick actions). */
+    public void openTab(@IdRes int id, boolean openAdd) {
+        binding.bottomNav.setSelectedItemId(id);
+        if (!openAdd) return;
+        Fragment f = currentFragment();
+        View root = f == null ? null : f.getView();
+        if (root == null) return;
+        // Interim: v1 screens expose their add button; replaced by a proper API as each screen is rebuilt.
+        int addId = id == R.id.nav_tasks ? R.id.btnAddTask
+                : id == R.id.nav_budget ? R.id.btnAddExpense
+                : id == R.id.nav_journal ? R.id.btnAddJournal : View.NO_ID;
+        View add = root.findViewById(addId);
+        if (add != null) add.performClick();
+    }
+
+    private Fragment currentFragment() {
+        return getSupportFragmentManager().findFragmentByTag(tagFor(binding.bottomNav.getSelectedItemId()));
+    }
+
+    private static Fragment createFragment(@IdRes int id) {
+        if (id == R.id.nav_tasks) return new TaskFragment();
+        if (id == R.id.nav_budget) return new ExpenseFragment();
+        if (id == R.id.nav_journal) return new JournalFragment();
+        if (id == R.id.nav_profile) return new ProfileFragment();
+        return new HomeFragment();
+    }
+
+    private static String tagFor(@IdRes int id) {
+        return "tab_" + id;
+    }
+
+    private static int tabFromIntent(Intent intent) {
+        String tab = intent == null ? null : intent.getStringExtra(EXTRA_OPEN_TAB);
+        if ("tasks".equals(tab)) return R.id.nav_tasks;
+        if ("budget".equals(tab)) return R.id.nav_budget;
+        if ("journal".equals(tab)) return R.id.nav_journal;
+        if ("profile".equals(tab)) return R.id.nav_profile;
+        return R.id.nav_home;
+    }
+
+    /** Edge-to-edge: content starts below the status bar; the bottom bar pads itself for the nav bar. */
+    private void applyInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.fragmentContainer, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, 0);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.refresh.getLayoutParams();
+            int base = getResources().getDimensionPixelSize(R.dimen.space_16);
+            lp.topMargin = base + bars.top;
+            lp.rightMargin = base + bars.right;
+            binding.refresh.setLayoutParams(lp);
+            return insets;
+        });
     }
 }

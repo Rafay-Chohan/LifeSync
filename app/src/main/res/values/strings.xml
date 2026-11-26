@@ -41,4 +41,59 @@
     <string name="add_widget">Add widget</string>
     <string name="app_widget_description">This is an app widget description</string>
     <string name="add_new_task">Add New Task</string>
+
+    <!-- 2.0: navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_budget">Budget</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- 2.0: sign in -->
+    <string name="sign_in_tagline">Tasks, budget and journal — in one place.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="sign_in_failed">Couldn\'t sign in. Please try again.</string>
+    <string name="sign_in_no_network">You\'re offline. Connect to the internet and try again.</string>
+    <string name="sign_in_no_accounts">No Google account found on this device. Add one in Settings, then try again.</string>
+
+    <!-- 2.0: home -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_with_name">%1$s, %2$s</string>
+
+    <!-- 2.0: profile / settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_confirm_title">Sign out?</string>
+    <string name="sign_out_confirm_message">You can sign back in any time with the same Google account. Your data stays saved.</string>
+    <string name="cancel">Cancel</string>
+    <string name="app_version_label">LifeSync %1$s</string>
+
+    <!-- 2.0: home dashboard -->
+    <string name="home_today">Today</string>
+    <string name="home_tasks_summary_none">You\'re all caught up</string>
+    <string name="home_tasks_due_today">%1$d due today</string>
+    <string name="home_tasks_overdue">%1$d overdue</string>
+    <string name="home_tasks_pending">%1$d pending</string>
+    <string name="home_no_deadline">No deadline</string>
+    <string name="home_this_month">This month</string>
+    <string name="home_spent_of_income">spent of %1$s</string>
+    <string name="home_spent_no_income">spent · set your monthly income in Budget</string>
+    <string name="home_left">%1$s left</string>
+    <string name="home_over">%1$s over budget</string>
+    <string name="home_journal">Journal</string>
+    <string name="home_journal_empty">Nothing written yet. Capture a thought?</string>
+    <string name="home_add_task">Task</string>
+    <string name="home_add_expense">Expense</string>
+    <string name="home_add_entry">Entry</string>
+    <string name="home_see_all">See all</string>
+    <string name="due_today_at">Today, %1$s</string>
+    <string name="due_tomorrow_at">Tomorrow, %1$s</string>
+    <string name="due_today">Today</string>
+    <string name="due_tomorrow">Tomorrow</string>
+    <string name="due_yesterday">Yesterday</string>
 </resources>

@@ -21,7 +21,7 @@
             style="@style/viewBackground"
             android:layout_margin="10dp"
             android:hint="@string/name"
-            android:textColorHint="@color/DarkBackground"/>
+            android:textColorHint="?attr/colorOnSurfaceVariant"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -53,7 +53,7 @@
             android:layout_margin="10dp"
             android:inputType="numberDecimal"
             android:hint="@string/priority_1_low_3_high"
-            android:textColorHint="@color/DarkBackground"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
             />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -70,7 +70,7 @@
             android:background="@drawable/textview"
             style="@style/viewBackground"
             android:prompt="@string/select_category"
-            android:textColorHint="@color/DarkBackground"/>
+            android:textColorHint="?attr/colorOnSurfaceVariant"/>
     </com.google.android.material.textfield.TextInputLayout>
 
 </LinearLayout>

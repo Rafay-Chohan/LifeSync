@@ -1,108 +1,88 @@
 package com.example.lifesync;
 
-import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
 import android.view.View;
-import android.widget.Button;
-import android.widget.Toast;
 
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
-import com.google.android.gms.common.api.ApiException;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.auth.AuthCredential;
-import com.google.firebase.auth.AuthResult;
-import com.google.firebase.auth.FirebaseAuth;
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.splashscreen.SplashScreen;
+
+import com.example.lifesync.core.Auth;
+import com.example.lifesync.databinding.SignInBinding;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.GoogleAuthProvider;
 
+/**
+ * Launcher activity (class name kept from v1 so existing home-screen shortcuts keep working).
+ * Signed-in users go straight to {@link MainActivity}; this activity always finishes when it hands off,
+ * so it can never pile up in the back stack.
+ */
 public class SignIn extends AppCompatActivity {
-    private Button textView;
-    private boolean doubleBackToExitPressedOnce = false;
-    private GoogleSignInClient client;
+
+    private SignInBinding binding;
+    private boolean silentAttempted;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
+        SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.sign_in);
-        textView = findViewById(R.id.signIn);
-        GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.default_web_client_id))
-                .requestEmail()
-                .build();
-        client = GoogleSignIn.getClient(this,options);
-        textView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = client.getSignInIntent();
-                startActivityForResult(i,1234);
-            }
+
+        if (Auth.currentUser() != null) {
+            openMain();
+            return;
+        }
+
+        EdgeToEdge.enable(this);
+        binding = SignInBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        binding.signIn.setOnClickListener(v -> {
+            setBusy(true);
+            Auth.signInWithButton(this, callback);
         });
-        OnBackPressedCallback callback = new OnBackPressedCallback(true /* enabled by default */) {
-            @Override
-            public void handleOnBackPressed() {
-                if (doubleBackToExitPressedOnce) {
-                    finishAffinity();
-                    return;
-                }
 
-                doubleBackToExitPressedOnce = true;
-                Toast.makeText(SignIn.this, "Press again to exit", Toast.LENGTH_SHORT).show();
-
-                new Handler().postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        doubleBackToExitPressedOnce = false;
-                    }
-                }, 2000); // resets after 2 seconds
-            }
-        };
-        getOnBackPressedDispatcher().addCallback(this, callback);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if(requestCode == 1234){
-            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
-            try {
-                GoogleSignInAccount account = task.getResult(ApiException.class);
-
-                AuthCredential credential = GoogleAuthProvider.getCredential(account.getIdToken(),null);
-                FirebaseAuth.getInstance().signInWithCredential(credential)
-                        .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
-                            @Override
-                            public void onComplete(@NonNull Task<AuthResult> task) {
-                                if(task.isSuccessful()){
-                                    Intent intent = new Intent(SignIn.this, MainActivity.class);
-                                    startActivity(intent);
-                                }else {
-                                    Toast.makeText(SignIn.this, task.getException().getMessage(), Toast.LENGTH_SHORT).show();
-                                }
-                            }
-                        });
-
-            } catch (ApiException e) {
-                e.printStackTrace();
-            }
+        if (savedInstanceState == null && !silentAttempted) {
+            silentAttempted = true;
+            Auth.signInSilently(this, callback);
         }
     }
-    @Override
-    protected void onStart() {
-        super.onStart();
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if(user!= null){
-            Intent intent = new Intent(SignIn.this, MainActivity.class);
-            startActivity(intent);
+
+    private final Auth.Callback callback = new Auth.Callback() {
+        @Override
+        public void onSignedIn(@NonNull FirebaseUser user) {
+            openMain();
         }
+
+        @Override
+        public void onCancelled() {
+            setBusy(false);
+        }
+
+        @Override
+        public void onNoCredential() {
+            setBusy(false);
+        }
+
+        @Override
+        public void onError(@NonNull String message) {
+            setBusy(false);
+            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+        }
+    };
+
+    private void setBusy(boolean busy) {
+        if (binding == null) return;
+        binding.signIn.setEnabled(!busy);
+        binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+    }
+
+    private void openMain() {
+        Intent intent = new Intent(this, MainActivity.class);
+        if (getIntent() != null && getIntent().getExtras() != null) {
+            intent.putExtras(getIntent().getExtras()); // e.g. notification → open Tasks
+        }
+        startActivity(intent);
+        finish();
     }
 }

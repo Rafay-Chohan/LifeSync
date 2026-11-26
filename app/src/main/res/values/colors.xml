@@ -1,30 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+        LifeSync palette (light). Dark values live in values-night/colors.xml under the same names,
+        so the theme is defined once and switches automatically.
+        Primary: calm blue. Tertiary: the logo's leaf green (positive things: income, completed).
+    -->
+    <color name="md_primary">#2F5FA8</color>
+    <color name="md_onPrimary">#FFFFFF</color>
+    <color name="md_primaryContainer">#D7E3FF</color>
+    <color name="md_onPrimaryContainer">#001B3F</color>
+
+    <color name="md_secondary">#565E71</color>
+    <color name="md_onSecondary">#FFFFFF</color>
+    <color name="md_secondaryContainer">#DBE2F9</color>
+    <color name="md_onSecondaryContainer">#131C2C</color>
+
+    <color name="md_tertiary">#2F6B4A</color>
+    <color name="md_onTertiary">#FFFFFF</color>
+    <color name="md_tertiaryContainer">#B4F1C8</color>
+    <color name="md_onTertiaryContainer">#002112</color>
+
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_onError">#FFFFFF</color>
+    <color name="md_errorContainer">#FFDAD6</color>
+    <color name="md_onErrorContainer">#410002</color>
+
+    <color name="md_surface">#F9F9FF</color>
+    <color name="md_onSurface">#191C20</color>
+    <color name="md_surfaceVariant">#E0E2EC</color>
+    <color name="md_onSurfaceVariant">#44474F</color>
+    <color name="md_outline">#74777F</color>
+    <color name="md_outlineVariant">#C4C6D0</color>
+    <color name="md_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_surfaceContainerLow">#F3F3FA</color>
+    <color name="md_surfaceContainer">#EDEDF4</color>
+    <color name="md_surfaceContainerHigh">#E7E8EE</color>
+    <color name="md_surfaceContainerHighest">#E1E2E9</color>
+    <color name="md_inverseSurface">#2E3036</color>
+    <color name="md_inverseOnSurface">#F0F0F7</color>
+    <color name="md_inversePrimary">#ABC7FF</color>
+
+    <!-- Status colour language (kept from v1): completed / pending / missed -->
+    <color name="status_completed">#2E8B5E</color>
+    <color name="status_completed_container">#D2F2E1</color>
+    <color name="status_pending">#B86E00</color>
+    <color name="status_pending_container">#FFE4C2</color>
+    <color name="status_missed">#C62F27</color>
+    <color name="status_missed_container">#FFDAD5</color>
+
+    <!-- Legacy names still referenced by v1 screens until they are rebuilt. -->
+    <color name="borderComplete">@color/status_completed</color>
+    <color name="borderPending">@color/status_pending</color>
+    <color name="borderMissed">@color/status_missed</color>
+    <color name="iconTint">@color/md_onSurfaceVariant</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="Teal">#008080</color>
-    <color name="cyan">#4AC18B</color>
-    <color name="borderComplete">#019875</color>
-    <color name="borderPending">#f58b00</color>
-
-    <!-- Light Mode Color Scheme-->
-    <color name="LightBackground">#D3D3D3</color>
-    <color name="LightButton">#f5f5f5</color>
-    <color name="LightViewBackground">#f5f5f5</color>
-    <color name="LightText">#000000</color>
-    <color name="LightImage">#FFFFFF</color>
-    <color name="borderMissed">#D22B2B</color>
-    <color name="LightIcon">#888888</color>
-
-    <!-- Dark Mode Color Scheme-->
-    <color name="DarkBackground">#808080</color>
-    <color name="DarkButton">#191919</color>
-    <color name="DarkViewBackground">#191919</color>
-    <color name="DarkText">#f5f5f5</color>
-    <color name="DarkTImage">#191919</color>
-    <color name="light_blue_50">#FFE1F5FE</color>
-    <color name="light_blue_200">#FF81D4FA</color>
-    <color name="light_blue_600">#FF039BE5</color>
-    <color name="light_blue_900">#FF01579B</color>
-
+    <color name="LightBackground">@color/md_surface</color>
+    <color name="LightViewBackground">@color/md_surfaceContainerLow</color>
+    <color name="LightText">@color/md_onSurface</color>
+    <color name="LightIcon">@color/md_primary</color>
+    <color name="DarkBackground">@color/md_onSurfaceVariant</color>
+    <color name="DarkButton">@color/md_primary</color>
+    <color name="DarkViewBackground">@color/md_surfaceContainerLow</color>
+    <color name="DarkText">@color/md_onSurface</color>
 </resources>

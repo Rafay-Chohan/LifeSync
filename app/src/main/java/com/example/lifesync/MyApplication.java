@@ -1,31 +1,19 @@
 package com.example.lifesync;
 
 import android.app.Application;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.util.Log;
+
+import com.example.lifesync.core.ThemeSettings;
 
 public class MyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // The only place the saved theme is applied at startup (see ThemeSettings).
+        ThemeSettings.applySaved(this);
 
-        // Create notification channel
+        // Daily task reminder (reworked in the Background phase). Reboots are handled by the
+        // manifest-registered DailyNotificationReceiver.
         new NotificationHelper(this).createNotificationChannel();
-        // Schedule daily notification at 4 PM
         AlarmUtils.setDailyNotificationAlarm(this);
-        Log.d("MyApp","works");
-        registerBootReceiver();
-    }
-    private void registerBootReceiver() {
-        IntentFilter filter = new IntentFilter(Intent.ACTION_BOOT_COMPLETED);
-        registerReceiver(new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                AlarmUtils.setDailyNotificationAlarm(context);
-            }
-        }, filter);
     }
 }

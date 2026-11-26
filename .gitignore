@@ -46,3 +46,12 @@ desktop.ini
 
 # ---------- Logs ----------
 *.log
+
+# ---------- Tooling ----------
+.venv/
+__pycache__/
+# Firebase Admin SDK service-account keys (default download name)
+*firebase-adminsdk*.json
+
+# ---------- Private planning docs (never pushed) ----------
+docs/REVAMP_PLAN.md

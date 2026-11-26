@@ -20,7 +20,7 @@
             style="@style/viewBackground"
             android:layout_margin="10dp"
             android:hint="@string/name"
-            android:textColorHint="@color/DarkBackground"/>
+            android:textColorHint="?attr/colorOnSurfaceVariant"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout

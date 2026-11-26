@@ -10,10 +10,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        maven { url = uri("https://jitpack.io") } // MPAndroidChart
     }
 }
 
 rootProject.name = "LifeSync"
 include(":app")
-include(":dialogflow-wrapper")

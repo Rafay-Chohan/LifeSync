@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.example.lifesync"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.lifesync"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
@@ -27,67 +27,47 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        // java.time on API 24-25 via desugaring
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         viewBinding = true
-    }
-
-    // required:
-    packagingOptions {
-        resources.excludes += setOf(
-            "META-INF/INDEX.LIST",
-            "META-INF/DEPENDENCIES",
-            "META-INF/LICENSE",
-            "META-INF/LICENSE.txt",
-            "META-INF/NOTICE",
-            "META-INF/NOTICE.txt",
-            "META-INF/versions/9/previous-compilation-data.bin",
-            "META-INF/*.kotlin_module"
-        )
+        buildConfig = true
     }
 }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.1.5")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    implementation("androidx.core:core-splashscreen:1.2.0-alpha01")
-    implementation("com.google.android.gms:play-services-auth:20.2.0")
-    implementation("androidx.credentials:credentials:1.2.2")
-    implementation("androidx.credentials:credentials-play-services-auth:1.2.2")
+    // AndroidX + Material 3
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.activity:activity:1.10.1")
+    implementation("androidx.fragment:fragment:1.8.9")
+    implementation("androidx.core:core:1.16.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-livedata:2.9.4")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("com.google.android.material:material:1.13.0")
 
+    // Sign in with Google via Credential Manager (replaces deprecated GoogleSignIn)
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
-    // new dependency for glide image library
-    implementation("com.github.bumptech.glide:glide:4.16.0")
-
-    // pie chart in Expense Manager
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
-
-    implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:34.6.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
 
-    implementation("com.google.cloud:google-cloud-dialogflow:4.29.0") {
-        exclude(group = "com.google.protobuf", module = "protobuf-java")
-        exclude(group = "com.google.protobuf", module = "protobuf-javalite")
-        exclude(group = "com.google.api.grpc", module = "proto-google-common-protos")
-    }
+    // Images + charts
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 
-    implementation("com.google.protobuf:protobuf-javalite:3.23.4")
-}
-configurations.all {
-    resolutionStrategy {
-        force("com.google.protobuf:protobuf-javalite:3.23.4")
-
-        dependencySubstitution {
-            substitute(module("com.google.api.grpc:proto-google-common-protos"))
-                .using(module("com.google.firebase:protolite-well-known-types:18.0.0"))
-        }
-    }
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
 }

@@ -17,7 +17,7 @@
             android:layout_gravity="center"
             android:layout_marginBottom="15dp"
             android:text="@string/journal"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="26dp"
             />
 
