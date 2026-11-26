@@ -42,4 +42,14 @@
     <color name="status_pending_container">#5A3800</color>
     <color name="status_missed">#FF8A80</color>
     <color name="status_missed_container">#6B140F</color>
+
+    <!-- Chart categorical palette (dataviz reference, validated light/dark). Fixed per category. -->
+    <color name="cat_1">#3987e5</color>
+    <color name="cat_2">#d95926</color>
+    <color name="cat_3">#199e70</color>
+    <color name="cat_4">#c98500</color>
+    <color name="cat_5">#d55181</color>
+    <color name="cat_6">#0ca30c</color>
+    <color name="cat_7">#9085e9</color>
+    <color name="cat_8">#e66767</color>
 </resources>

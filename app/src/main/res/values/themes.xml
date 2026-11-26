@@ -102,19 +102,6 @@
         <item name="cornerSize">18dp</item>
     </style>
     <!-- Home quick-add buttons: tonal, icon above label feel, compact -->
-    <!-- Home quick-add tiles: tonal, icon on top, single-line label -->
-    <style name="Widget.LifeSync.QuickAction" parent="Widget.Material3.Button.TonalButton.Icon">
-        <item name="shapeAppearance">@style/ShapeAppearance.LifeSync.Medium</item>
-        <item name="iconGravity">top</item>
-        <item name="iconPadding">6dp</item>
-        <item name="android:paddingTop">14dp</item>
-        <item name="android:paddingBottom">12dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-    </style>
     <style name="Widget.LifeSync.Button" parent="Widget.Material3.Button">
         <item name="shapeAppearance">@style/ShapeAppearance.LifeSync.Full</item>
     </style>

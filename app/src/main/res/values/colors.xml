@@ -63,4 +63,14 @@
     <color name="DarkButton">@color/md_primary</color>
     <color name="DarkViewBackground">@color/md_surfaceContainerLow</color>
     <color name="DarkText">@color/md_onSurface</color>
+
+    <!-- Chart categorical palette (dataviz reference, validated light/dark). Fixed per category. -->
+    <color name="cat_1">#2a78d6</color>
+    <color name="cat_2">#eb6834</color>
+    <color name="cat_3">#1baf7a</color>
+    <color name="cat_4">#eda100</color>
+    <color name="cat_5">#e87ba4</color>
+    <color name="cat_6">#008300</color>
+    <color name="cat_7">#6250d6</color>
+    <color name="cat_8">#e34948</color>
 </resources>

@@ -52,6 +52,15 @@
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.LifeSync" />
+        <activity
+            android:name=".ui.journal.JournalEditorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.LifeSync"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.analytics.AnalyticsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.LifeSync" />
     </application>
 
 </manifest>

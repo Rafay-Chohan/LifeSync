@@ -33,6 +33,18 @@ public class LegacyDatesTest {
     }
 
     @Test
+    public void allDaySentinelRoundTrips() {
+        String stored = LegacyDates.formatDeadline(LocalDate.of(2026, 12, 3), null);
+        assertEquals("2026-12-03 23:59:59", stored); // full timestamp, so v1's strict parser still works
+        LegacyDates.Deadline d = LegacyDates.parseDeadline(stored);
+        assertNotNull(d);
+        assertFalse(d.hasTime());
+        assertEquals("2026-12-03 23:59:00", LegacyDates.formatDeadline(LocalDate.of(2026, 12, 3), LocalTime.of(23, 59)));
+        assertTrue(LegacyDates.parseDeadline("2026-12-03 23:59:00").hasTime());
+        assertEquals("", LegacyDates.formatDeadline(null, LocalTime.NOON));
+    }
+
+    @Test
     public void emptyValuesMeanNoDeadline() {
         assertNull(LegacyDates.parseDeadline(null));
         assertNull(LegacyDates.parseDeadline(""));

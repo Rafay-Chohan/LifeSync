@@ -31,6 +31,12 @@ public final class LegacyDates {
     private static final Pattern LENIENT = Pattern.compile(
             "^(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:[ T]+(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?)?$");
 
+    /**
+     * Time written for "all day" deadlines (a date without a time). v1's reminder code can't read
+     * date-only strings, so 2.0 always writes a full timestamp and uses this sentinel instead.
+     */
+    public static final LocalTime ALL_DAY = LocalTime.of(23, 59, 59);
+
     private LegacyDates() {}
 
     /** A parsed deadline. {@link #time} is null when only a date was stored. */
@@ -69,6 +75,7 @@ public final class LegacyDates {
             if (m.group(4) != null) {
                 int sec = m.group(6) != null ? Integer.parseInt(m.group(6)) : 0;
                 time = LocalTime.of(Integer.parseInt(m.group(4)), Integer.parseInt(m.group(5)), sec);
+                if (time.equals(ALL_DAY)) time = null; // written by 2.0 for "no specific time"
             }
             return new Deadline(date, time);
         } catch (RuntimeException invalidDate) { // e.g. month 13, Feb 30
@@ -87,6 +94,14 @@ public final class LegacyDates {
     @NonNull
     public static String formatDeadline(@Nullable LocalDateTime dateTime) {
         return dateTime == null ? "" : dateTime.withNano(0).format(DEADLINE_FORMAT);
+    }
+
+    /** Deadline from a date and optional time; no time = {@link #ALL_DAY}. Null date = no deadline (""). */
+    @NonNull
+    public static String formatDeadline(@Nullable LocalDate date, @Nullable LocalTime time) {
+        if (date == null) return "";
+        LocalTime t = time == null ? ALL_DAY : time.withSecond(0).withNano(0);
+        return formatDeadline(date.atTime(t));
     }
 
     /** Formats a date the way v1 stores {@code Logs.date} / {@code Expenses.date}. */

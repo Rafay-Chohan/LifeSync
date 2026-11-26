@@ -32,42 +32,6 @@
             android:textAppearance="@style/TextAppearance.LifeSync.ScreenTitle"
             tools:text="Good evening, zo" />
 
-        <!-- Quick add -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_20"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/quickTask"
-                style="@style/Widget.LifeSync.QuickAction"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/home_add_task"
-                app:icon="@drawable/ic_quick_task" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/quickExpense"
-                style="@style/Widget.LifeSync.QuickAction"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_8"
-                android:layout_weight="1"
-                android:text="@string/home_add_expense"
-                app:icon="@drawable/ic_quick_expense" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/quickEntry"
-                style="@style/Widget.LifeSync.QuickAction"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/home_add_entry"
-                app:icon="@drawable/ic_quick_entry" />
-        </LinearLayout>
-
         <!-- Today (tasks) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardTasks"

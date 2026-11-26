@@ -19,6 +19,9 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.example.lifesync.core.Auth;
 import com.example.lifesync.databinding.ActivityMainBinding;
+import com.example.lifesync.ui.budget.BudgetFragment;
+import com.example.lifesync.ui.journal.JournalFragment;
+import com.example.lifesync.ui.tasks.TasksFragment;
 import com.example.lifesync.ui.home.HomeFragment;
 
 /**
@@ -57,10 +60,6 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
         binding.bottomNav.setOnItemReselectedListener(item -> { /* no-op */ });
-        binding.refresh.setOnClickListener(v -> {
-            Fragment current = currentFragment();
-            if (current instanceof RefreshableFragment) ((RefreshableFragment) current).refreshContent();
-        });
 
         backToHome = new OnBackPressedCallback(false) {
             @Override
@@ -106,24 +105,12 @@ public class MainActivity extends AppCompatActivity {
         }
         tx.commitNow();
 
-        boolean legacyTab = id == R.id.nav_tasks || id == R.id.nav_budget || id == R.id.nav_journal;
-        binding.refresh.setVisibility(legacyTab ? View.VISIBLE : View.GONE);
         backToHome.setEnabled(id != R.id.nav_home);
     }
 
-    /** Switches tab; with {@code openAdd}, also opens that tab's "add" sheet (used by Home quick actions). */
-    public void openTab(@IdRes int id, boolean openAdd) {
+    /** Switches to a tab (used by Home's cards). */
+    public void openTab(@IdRes int id) {
         binding.bottomNav.setSelectedItemId(id);
-        if (!openAdd) return;
-        Fragment f = currentFragment();
-        View root = f == null ? null : f.getView();
-        if (root == null) return;
-        // Interim: v1 screens expose their add button; replaced by a proper API as each screen is rebuilt.
-        int addId = id == R.id.nav_tasks ? R.id.btnAddTask
-                : id == R.id.nav_budget ? R.id.btnAddExpense
-                : id == R.id.nav_journal ? R.id.btnAddJournal : View.NO_ID;
-        View add = root.findViewById(addId);
-        if (add != null) add.performClick();
     }
 
     private Fragment currentFragment() {
@@ -131,8 +118,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static Fragment createFragment(@IdRes int id) {
-        if (id == R.id.nav_tasks) return new TaskFragment();
-        if (id == R.id.nav_budget) return new ExpenseFragment();
+        if (id == R.id.nav_tasks) return new TasksFragment();
+        if (id == R.id.nav_budget) return new BudgetFragment();
         if (id == R.id.nav_journal) return new JournalFragment();
         if (id == R.id.nav_profile) return new ProfileFragment();
         return new HomeFragment();
@@ -156,11 +143,6 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(binding.fragmentContainer, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, 0);
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.refresh.getLayoutParams();
-            int base = getResources().getDimensionPixelSize(R.dimen.space_16);
-            lp.topMargin = base + bars.top;
-            lp.rightMargin = base + bars.right;
-            binding.refresh.setLayoutParams(lp);
             return insets;
         });
     }

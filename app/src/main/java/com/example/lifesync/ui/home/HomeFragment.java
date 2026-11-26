@@ -46,12 +46,9 @@ public class HomeFragment extends Fragment {
         binding.date.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())));
         binding.greeting.setText(greeting());
 
-        binding.quickTask.setOnClickListener(v -> open(R.id.nav_tasks, true));
-        binding.quickExpense.setOnClickListener(v -> open(R.id.nav_budget, true));
-        binding.quickEntry.setOnClickListener(v -> open(R.id.nav_journal, true));
-        binding.cardTasks.setOnClickListener(v -> open(R.id.nav_tasks, false));
-        binding.cardBudget.setOnClickListener(v -> open(R.id.nav_budget, false));
-        binding.cardJournal.setOnClickListener(v -> open(R.id.nav_journal, false));
+        binding.cardTasks.setOnClickListener(v -> open(R.id.nav_tasks));
+        binding.cardBudget.setOnClickListener(v -> open(R.id.nav_budget));
+        binding.cardJournal.setOnClickListener(v -> open(R.id.nav_journal));
 
         HomeViewModel vm = new ViewModelProvider(this).get(HomeViewModel.class);
         vm.tasks().observe(getViewLifecycleOwner(), this::renderTasks);
@@ -59,8 +56,8 @@ public class HomeFragment extends Fragment {
         vm.latest().observe(getViewLifecycleOwner(), this::renderLatest);
     }
 
-    private void open(int tabId, boolean add) {
-        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openTab(tabId, add);
+    private void open(int tabId) {
+        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openTab(tabId);
     }
 
     private void renderTasks(HomeViewModel.TasksSummary s) {
@@ -91,12 +88,21 @@ public class HomeFragment extends Fragment {
     private void renderMonth(HomeViewModel.MonthSummary m) {
         binding.spent.setText(Money.format(m.spent));
         if (m.income <= 0) {
-            binding.spentOf.setText(R.string.home_spent_no_income);
+            // No income yet: invite the user to set it right here.
+            binding.spentOf.setText(R.string.home_set_income);
+            binding.spentOf.setTextColor(MaterialColors.getColor(binding.spentOf, androidx.appcompat.R.attr.colorPrimary));
+            binding.cardBudget.setOnClickListener(v -> {
+                if (getChildFragmentManager().findFragmentByTag("income") == null) {
+                    new com.example.lifesync.ui.budget.IncomeSheet().show(getChildFragmentManager(), "income");
+                }
+            });
             binding.budgetProgress.setVisibility(View.GONE);
             binding.left.setVisibility(View.GONE);
             return;
         }
         binding.spentOf.setText(getString(R.string.home_spent_of_income, Money.format(m.income)));
+        binding.spentOf.setTextColor(MaterialColors.getColor(binding.spentOf, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        binding.cardBudget.setOnClickListener(v -> open(R.id.nav_budget));
         binding.budgetProgress.setVisibility(View.VISIBLE);
         binding.left.setVisibility(View.VISIBLE);
         int progress = (int) Math.min(1000, m.spent * 1000 / m.income);
