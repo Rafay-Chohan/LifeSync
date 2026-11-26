@@ -1,0 +1,48 @@
+# ---------- Gradle / build output ----------
+.gradle/
+build/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+
+# ---------- Machine-specific config ----------
+local.properties
+
+# ---------- Android Studio / IntelliJ ----------
+# Android Studio regenerates everything here from the Gradle files.
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ---------- Signing keys ----------
+*.jks
+*.keystore
+keystore.properties
+
+# ---------- Secrets ----------
+# Service-account keys (e.g. Dialogflow) grant server-level access: never commit them.
+**/res/raw/*credentials*.json
+*service-account*.json
+.env
+.env.*
+# google-services.json is intentionally NOT ignored. It only holds public client
+# identifiers; access is controlled by Firebase Security Rules and API key restrictions.
+
+# ---------- OS / editor junk ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# ---------- Logs ----------
+*.log
