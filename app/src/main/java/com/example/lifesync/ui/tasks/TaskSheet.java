@@ -64,6 +64,12 @@ public class TaskSheet extends BaseSheet {
         return s;
     }
 
+    /** Keyboard only when creating; editing opens with the keyboard closed. */
+    @Override
+    protected boolean showKeyboard() {
+        return editId() == null;
+    }
+
     @Nullable private String editId() { return getArguments() == null ? null : getArguments().getString(A_ID); }
 
     @Override
@@ -103,7 +109,7 @@ public class TaskSheet extends BaseSheet {
         });
         b.save.setOnClickListener(v -> save());
         b.delete.setOnClickListener(v -> confirmDelete());
-        b.name.requestFocus();
+        if (editId() == null) b.name.requestFocus();
     }
 
     private void setUpPriority() {

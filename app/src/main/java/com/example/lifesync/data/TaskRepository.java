@@ -44,7 +44,8 @@ public final class TaskRepository {
         this.tasks = new LiveDocs<>(ref.whereEqualTo("userId", uid), Task::from,
                 Comparator.comparing((Task t) -> t.deadline == null ? LocalDateTime.MAX : t.deadline.effectiveDateTime())
                         .thenComparing(t -> -t.priority)
-                        .thenComparing(t -> t.name.toLowerCase()));
+                        .thenComparing(t -> t.name.toLowerCase()))
+                .onChange(() -> com.example.lifesync.widget.Widgets.tasksChanged(app));
     }
 
     @NonNull

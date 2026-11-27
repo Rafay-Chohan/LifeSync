@@ -34,6 +34,7 @@ public enum Category {
     SHOPPING("Shopping", R.string.cat_shopping, R.drawable.ic_cat_shopping, R.color.cat_7, false),
     CLOTHES("Clothes", R.string.cat_clothes, R.drawable.ic_cat_clothes, R.color.cat_7, false),
     EDUCATION("Education", R.string.cat_education, R.drawable.ic_cat_education, R.color.cat_7, false),
+    GAMES("Games", R.string.cat_games, R.drawable.ic_cat_games, R.color.cat_7, false),
     TRAVEL("Travel", R.string.cat_travel, R.drawable.ic_cat_travel, R.color.cat_7, false),
     GIFTS("Gifts", R.string.cat_gifts, R.drawable.ic_cat_gifts, R.color.cat_7, false),
     PERSONAL_CARE("Personal Care", R.string.cat_personal, R.drawable.ic_cat_personal, R.color.cat_7, false);

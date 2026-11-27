@@ -57,6 +57,8 @@ public class JournalEditorActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
+        // Defensive: never show an entry while the journal is locked (e.g. reopened from Recents).
+        if (com.example.lifesync.core.JournalLock.isLocked(this)) { finish(); return; }
         repo = JournalRepository.get(this);
         id = getIntent().getStringExtra(EXTRA_ID);
         LocalDate date = LocalDate.now();
@@ -70,6 +72,7 @@ public class JournalEditorActivity extends AppCompatActivity {
                 b.title.setText(e.title);
                 b.body.setText(e.body);
             }
+            getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
         } else {
             getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
             b.title.requestFocus();

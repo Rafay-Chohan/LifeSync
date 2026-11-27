@@ -1,39 +1,54 @@
 package com.example.lifesync;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
+import com.example.lifesync.core.AppSettings;
 import com.example.lifesync.core.Auth;
 import com.example.lifesync.databinding.ActivityMainBinding;
 import com.example.lifesync.ui.budget.BudgetFragment;
+import com.example.lifesync.ui.home.HomeFragment;
 import com.example.lifesync.ui.journal.JournalFragment;
 import com.example.lifesync.ui.tasks.TasksFragment;
-import com.example.lifesync.ui.home.HomeFragment;
 
 /**
- * App shell: five tabs in a Material 3 bottom bar. Each tab's fragment is created once and then
- * shown/hidden, so switching tabs keeps scroll position and doesn't reload data.
+ * App shell: five tabs you can tap in the bottom bar or swipe between. All tabs stay alive
+ * (offscreen limit), so switching keeps scroll position and live data without reloading.
  */
 public class MainActivity extends AppCompatActivity {
 
     /** Extra used by notifications/widget to open a specific tab, e.g. "tasks". */
     public static final String EXTRA_OPEN_TAB = "fragment";
+    /** Optional extra: something to do once the tab is open (widget "+" buttons). */
+    public static final String EXTRA_ACTION = "action";
+    public static final String ACTION_ADD_TASK = "add_task";
+    public static final String ACTION_ADD_EXPENSE = "add_expense";
 
-    private static final String STATE_SELECTED = "selected_tab";
+    @Nullable private String pendingAction;
+
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
+
+    private static final int[] TABS = {R.id.nav_home, R.id.nav_tasks, R.id.nav_budget, R.id.nav_journal, R.id.nav_profile};
 
     private ActivityMainBinding binding;
     private OnBackPressedCallback backToHome;
@@ -55,8 +70,41 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         applyInsets();
 
+        binding.pager.setAdapter(new FragmentStateAdapter(this) {
+            @NonNull
+            @Override
+            public Fragment createFragment(int position) {
+                switch (position) {
+                    case 1: return new TasksFragment();
+                    case 2: return new BudgetFragment();
+                    case 3: return new JournalFragment();
+                    case 4: return new ProfileFragment();
+                    default: return new HomeFragment();
+                }
+            }
+
+            @Override
+            public int getItemCount() {
+                return TABS.length;
+            }
+        });
+        binding.pager.setOffscreenPageLimit(TABS.length - 1);
+        binding.pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                if (binding.bottomNav.getSelectedItemId() != TABS[position]) {
+                    binding.bottomNav.setSelectedItemId(TABS[position]);
+                }
+                backToHome.setEnabled(position != 0);
+            }
+        });
         binding.bottomNav.setOnItemSelectedListener(item -> {
-            showTab(item.getItemId());
+            int index = indexOf(item.getItemId());
+            if (binding.pager.getCurrentItem() != index) {
+                // Neighbouring tabs slide; distant ones jump without flashing through the ones between.
+                boolean adjacent = Math.abs(binding.pager.getCurrentItem() - index) == 1;
+                binding.pager.setCurrentItem(index, adjacent);
+            }
             return true;
         });
         binding.bottomNav.setOnItemReselectedListener(item -> { /* no-op */ });
@@ -64,69 +112,55 @@ public class MainActivity extends AppCompatActivity {
         backToHome = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                binding.bottomNav.setSelectedItemId(R.id.nav_home);
+                openTab(R.id.nav_home);
             }
         };
         getOnBackPressedDispatcher().addCallback(this, backToHome);
 
-        int initial = savedInstanceState != null
-                ? savedInstanceState.getInt(STATE_SELECTED, R.id.nav_home)
-                : tabFromIntent(getIntent());
-        binding.bottomNav.setSelectedItemId(initial);
-        showTab(initial);
+        if (savedInstanceState == null) {
+            binding.pager.setCurrentItem(indexOf(tabFromIntent(getIntent())), false);
+            pendingAction = getIntent().getStringExtra(EXTRA_ACTION);
+            askForNotificationsOnce();
+        }
+        backToHome.setEnabled(binding.pager.getCurrentItem() != 0);
     }
 
     @Override
     protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         if (binding != null && intent.hasExtra(EXTRA_OPEN_TAB)) {
-            binding.bottomNav.setSelectedItemId(tabFromIntent(intent));
+            pendingAction = intent.getStringExtra(EXTRA_ACTION);
+            openTab(tabFromIntent(intent));
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (binding != null) outState.putInt(STATE_SELECTED, binding.bottomNav.getSelectedItemId());
+    /** Returns true once if {@code action} was requested (e.g. by a widget), so the tab can act on it. */
+    public boolean consumeAction(@NonNull String action) {
+        if (!action.equals(pendingAction)) return false;
+        pendingAction = null;
+        return true;
     }
 
-    private void showTab(@IdRes int id) {
-        FragmentManager fm = getSupportFragmentManager();
-        String tag = tagFor(id);
-        Fragment target = fm.findFragmentByTag(tag);
-        FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
-        for (Fragment f : fm.getFragments()) {
-            if (f != target && f.isAdded() && !f.isHidden()) tx.hide(f);
-        }
-        if (target == null) {
-            tx.add(R.id.fragmentContainer, createFragment(id), tag);
-        } else {
-            tx.show(target);
-        }
-        tx.commitNow();
-
-        backToHome.setEnabled(id != R.id.nav_home);
+    /**
+     * Android 13+: ask for notification permission once, so the daily reminder can be shown.
+     * If declined, it can be turned on later from Profile → Reminders.
+     */
+    private void askForNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < 33 || !AppSettings.reminderOn(this) || AppSettings.askedNotifications(this)) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) return;
+        AppSettings.setAskedNotifications(this);
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
-    /** Switches to a tab (used by Home's cards). */
+    /** Switches to a tab (used by Home's cards and Back). */
     public void openTab(@IdRes int id) {
         binding.bottomNav.setSelectedItemId(id);
     }
 
-    private Fragment currentFragment() {
-        return getSupportFragmentManager().findFragmentByTag(tagFor(binding.bottomNav.getSelectedItemId()));
-    }
-
-    private static Fragment createFragment(@IdRes int id) {
-        if (id == R.id.nav_tasks) return new TasksFragment();
-        if (id == R.id.nav_budget) return new BudgetFragment();
-        if (id == R.id.nav_journal) return new JournalFragment();
-        if (id == R.id.nav_profile) return new ProfileFragment();
-        return new HomeFragment();
-    }
-
-    private static String tagFor(@IdRes int id) {
-        return "tab_" + id;
+    private static int indexOf(@IdRes int id) {
+        for (int i = 0; i < TABS.length; i++) if (TABS[i] == id) return i;
+        return 0;
     }
 
     private static int tabFromIntent(Intent intent) {
@@ -140,7 +174,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** Edge-to-edge: content starts below the status bar; the bottom bar pads itself for the nav bar. */
     private void applyInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.fragmentContainer, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.pager, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, 0);
             return insets;

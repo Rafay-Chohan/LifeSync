@@ -17,9 +17,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    androidResources {
+        // App text is English; keep Urdu too so system pieces (e.g. date pickers) stay localised.
+        localeFilters += listOf("en", "ur")
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: removes unused code/resources and shortens names — much smaller, faster release APK.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -48,8 +55,10 @@ dependencies {
     implementation("androidx.core:core:1.16.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.9.4")
     implementation("androidx.lifecycle:lifecycle-livedata:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-process:2.9.4")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("com.google.android.material:material:1.13.0")
 

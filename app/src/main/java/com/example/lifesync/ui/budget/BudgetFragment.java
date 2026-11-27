@@ -12,10 +12,10 @@ import androidx.core.util.Pair;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lifesync.R;
 import com.example.lifesync.core.DateRange;
+import com.example.lifesync.core.ListScroll;
 import com.example.lifesync.core.SwipeToDelete;
 import com.example.lifesync.core.Undo;
 import com.example.lifesync.data.Expense;
@@ -53,13 +53,7 @@ public class BudgetFragment extends Fragment implements BudgetAdapter.Listener {
         adapter = new BudgetAdapter(this);
         b.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.list.setAdapter(adapter);
-        b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                if (dy > 8) b.addExpense.shrink();
-                else if (dy < -8) b.addExpense.extend();
-            }
-        });
+        ListScroll.keepNewItemsVisible(b.list, adapter);
         SwipeToDelete.attach(b.list, new SwipeToDelete.Callbacks() {
             @Override public boolean canSwipe(int position) { return adapter.isExpense(position); }
             @Override public void onSwiped(int position) { deleteWithUndo(adapter.expenseAt(position)); }
@@ -80,10 +74,7 @@ public class BudgetFragment extends Fragment implements BudgetAdapter.Listener {
         b.rCustom.setOnClickListener(v -> pickCustomRange());
 
         vm.range().observe(getViewLifecycleOwner(), this::renderRange);
-        vm.totals().observe(getViewLifecycleOwner(), t -> {
-            String count = getString(t.count == 1 ? R.string.budget_count_one : R.string.budget_count_many, t.count);
-            b.rangeInfo.setText(t.range.label() + " · " + count);
-        });
+        vm.totals().observe(getViewLifecycleOwner(), t -> b.rangeInfo.setText(t.range.label()));
         vm.rows().observe(getViewLifecycleOwner(), adapter::submitList);
     }
 
@@ -134,6 +125,16 @@ public class BudgetFragment extends Fragment implements BudgetAdapter.Listener {
     public void onIncomeClick() {
         if (getChildFragmentManager().findFragmentByTag("income") == null) {
             new IncomeSheet().show(getChildFragmentManager(), "income");
+        }
+    }
+
+    /** Widget "+" buttons open the app here with an add action. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getActivity() instanceof com.example.lifesync.MainActivity
+                && ((com.example.lifesync.MainActivity) getActivity()).consumeAction(com.example.lifesync.MainActivity.ACTION_ADD_EXPENSE)) {
+            openAdd();
         }
     }
 

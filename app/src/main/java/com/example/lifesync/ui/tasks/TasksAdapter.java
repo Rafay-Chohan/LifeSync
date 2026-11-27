@@ -2,7 +2,6 @@ package com.example.lifesync.ui.tasks;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -85,8 +84,9 @@ class TasksAdapter extends ListAdapter<TasksViewModel.Row, RecyclerView.ViewHold
         EmptyVH(ItemEmptyStateBinding b) { super(b.getRoot()); this.b = b; }
         void bind(TasksViewModel.EmptyRow r) {
             b.emptyIcon.setImageResource(R.drawable.ic_empty_tasks);
-            b.emptyTitle.setText(r.completedTab ? R.string.tasks_empty_done : R.string.tasks_empty_active);
-            b.emptyBody.setText(r.completedTab ? R.string.tasks_empty_done_body : R.string.tasks_empty_active_body);
+            boolean doneTab = r.filter == TasksViewModel.Filter.COMPLETED;
+            b.emptyTitle.setText(doneTab ? R.string.tasks_empty_done : R.string.tasks_empty_active);
+            b.emptyBody.setText(doneTab ? R.string.tasks_empty_done_body : R.string.tasks_empty_active_body);
         }
     }
 
@@ -114,9 +114,10 @@ class TasksAdapter extends ListAdapter<TasksViewModel.Row, RecyclerView.ViewHold
             Task t = r.task;
             boolean done = t.isCompleted();
             b.name.setText(t.name.trim().isEmpty() ? "—" : t.name);
-            b.name.setPaintFlags(done ? b.name.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG
-                    : b.name.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
-            b.name.setAlpha(done ? 0.6f : 1f);
+            // Done = green tick + softer text colour (no strikethrough).
+            b.name.setTextColor(MaterialColors.getColor(b.name, done
+                    ? com.google.android.material.R.attr.colorOnSurfaceVariant
+                    : com.google.android.material.R.attr.colorOnSurface));
             b.check.setImageResource(done ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
             b.check.setImageTintList(ColorStateList.valueOf(done
                     ? ContextCompat.getColor(c, R.color.status_completed)

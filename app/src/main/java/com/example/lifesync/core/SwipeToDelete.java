@@ -6,7 +6,9 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewParent;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -17,8 +19,14 @@ import com.example.lifesync.R;
 import com.google.android.material.color.MaterialColors;
 
 /**
- * Swipe left to delete, shared by every list. Draws a rounded error-coloured background with a
- * delete icon behind the card and ticks once (haptic) when the swipe passes the threshold.
+ * Swipe a card left to delete, shared by every list.
+ *
+ * <p>Look: a card-shaped panel in the theme's error-container colour sits behind the card (same
+ * size and corner radius); the card slides off it, revealing a delete icon that fades in. One haptic
+ * tick when the swipe passes the point of no return.
+ *
+ * <p>Gestures: a swipe that starts on a deletable card belongs to the card; anywhere else, the
+ * horizontal swipe goes to the tab pager.
  */
 public final class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
 
@@ -32,17 +40,35 @@ public final class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
     private final RectF rect = new RectF();
     private final Drawable icon;
     private final float radius;
+    private final int iconMargin;
     private boolean passedThreshold;
 
     private SwipeToDelete(Context context, Callbacks callbacks) {
         super(0, ItemTouchHelper.LEFT);
         this.callbacks = callbacks;
-        this.icon = ContextCompat.getDrawable(context, R.drawable.delete_icon);
-        this.radius = context.getResources().getDisplayMetrics().density * 20;
+        this.icon = ContextCompat.getDrawable(context, R.drawable.ic_delete);
+        float d = context.getResources().getDisplayMetrics().density;
+        this.radius = 20 * d;      // matches the card shape (ShapeAppearance.LifeSync.Medium)
+        this.iconMargin = (int) (24 * d);
     }
 
     public static void attach(@NonNull RecyclerView list, @NonNull Callbacks callbacks) {
         new ItemTouchHelper(new SwipeToDelete(list.getContext(), callbacks)).attachToRecyclerView(list);
+        // Keep the tab pager from stealing a horizontal swipe that starts on a deletable card.
+        list.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    View child = rv.findChildViewUnder(e.getX(), e.getY());
+                    int pos = child == null ? RecyclerView.NO_POSITION : rv.getChildAdapterPosition(child);
+                    ViewParent parent = rv.getParent();
+                    if (parent != null && pos != RecyclerView.NO_POSITION && callbacks.canSwipe(pos)) {
+                        parent.requestDisallowInterceptTouchEvent(true);
+                    }
+                }
+                return false;
+            }
+        });
     }
 
     @Override
@@ -66,36 +92,27 @@ public final class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
                             float dX, float dY, int actionState, boolean active) {
         View item = vh.itemView;
         if (dX < 0) {
-            ViewMargins m = ViewMargins.of(item);
-            rect.set(item.getRight() + dX - radius, item.getTop(), item.getRight(), item.getBottom() - m.bottom);
-            paint.setColor(MaterialColors.getColor(item, androidx.appcompat.R.attr.colorError));
+            // Same bounds as the card at rest (layout position ignores the swipe translation).
+            rect.set(item.getLeft(), item.getTop(), item.getRight(), item.getBottom());
+            paint.setColor(MaterialColors.getColor(item, com.google.android.material.R.attr.colorErrorContainer));
             c.drawRoundRect(rect, radius, radius, paint);
+
+            float progress = Math.min(1f, Math.abs(dX) / (item.getWidth() * getSwipeThreshold(vh)));
             if (icon != null) {
                 int size = icon.getIntrinsicWidth();
-                int cy = (int) ((rect.top + rect.bottom) / 2);
-                int right = item.getRight() - (int) (radius * 1.2f);
+                int cy = (int) rect.centerY();
+                int right = item.getRight() - iconMargin;
                 icon.setBounds(right - size, cy - size / 2, right, cy + size / 2);
-                icon.setTint(MaterialColors.getColor(item, com.google.android.material.R.attr.colorOnError));
+                icon.setTint(MaterialColors.getColor(item, com.google.android.material.R.attr.colorOnErrorContainer));
+                icon.setAlpha((int) (255 * Math.max(0.35f, progress)));
                 icon.draw(c);
             }
-            boolean past = Math.abs(dX) > item.getWidth() * getSwipeThreshold(vh);
+            boolean past = progress >= 1f;
             if (active && past != passedThreshold) {
                 passedThreshold = past;
                 if (past) item.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
             }
         }
         super.onChildDraw(c, rv, vh, dX, dY, actionState, active);
-    }
-
-    /** Bottom margin of a list card, so the red background matches the card's height. */
-    private static final class ViewMargins {
-        final int bottom;
-        private ViewMargins(int bottom) { this.bottom = bottom; }
-        static ViewMargins of(View v) {
-            if (v.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
-                return new ViewMargins(((android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams()).bottomMargin);
-            }
-            return new ViewMargins(0);
-        }
     }
 }

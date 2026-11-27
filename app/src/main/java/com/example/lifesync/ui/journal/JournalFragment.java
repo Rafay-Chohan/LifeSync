@@ -15,9 +15,10 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lifesync.R;
+import com.example.lifesync.core.JournalLock;
+import com.example.lifesync.core.ListScroll;
 import com.example.lifesync.core.SwipeToDelete;
 import com.example.lifesync.core.Undo;
 import com.example.lifesync.data.JournalEntry;
@@ -44,13 +45,7 @@ public class JournalFragment extends Fragment implements JournalAdapter.Listener
         adapter = new JournalAdapter(this);
         b.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.list.setAdapter(adapter);
-        b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                if (dy > 8) b.newEntry.shrink();
-                else if (dy < -8) b.newEntry.extend();
-            }
-        });
+        ListScroll.keepNewItemsVisible(b.list, adapter);
         SwipeToDelete.attach(b.list, new SwipeToDelete.Callbacks() {
             @Override public boolean canSwipe(int position) { return adapter.isEntry(position); }
             @Override public void onSwiped(int position) { deleteWithUndo(adapter.entryAt(position)); }
@@ -71,10 +66,26 @@ public class JournalFragment extends Fragment implements JournalAdapter.Listener
             return false;
         });
         b.newEntry.setOnClickListener(v -> startActivity(JournalEditorActivity.newEntry(requireContext())));
+        b.unlock.setOnClickListener(v -> unlock());
 
         vm.count().observe(getViewLifecycleOwner(), n -> b.summary.setText(
                 getString(n == 1 ? R.string.journal_count_one : R.string.journal_count_many, n)));
         vm.rows().observe(getViewLifecycleOwner(), adapter::submitList);
+    }
+
+    /** Only the visible tab is resumed by the pager, so this runs whenever the Journal tab is shown. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        boolean locked = JournalLock.isLocked(requireContext());
+        b.lockOverlay.setVisibility(locked ? View.VISIBLE : View.GONE);
+        if (locked && JournalLock.consumeAutoPrompt()) unlock();
+    }
+
+    private void unlock() {
+        JournalLock.prompt(this, getString(R.string.lock_prompt_title), () -> {
+            if (b != null) b.lockOverlay.setVisibility(View.GONE);
+        });
     }
 
     @Override

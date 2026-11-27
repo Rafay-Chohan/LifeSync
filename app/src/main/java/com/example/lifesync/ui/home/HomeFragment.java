@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.lifesync.MainActivity;
 import com.example.lifesync.R;
 import com.example.lifesync.core.Auth;
+import com.example.lifesync.core.BudgetColors;
 import com.example.lifesync.core.FriendlyDates;
 import com.example.lifesync.core.Money;
 import com.example.lifesync.databinding.FragmentHomeBinding;
@@ -29,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Home dashboard: greeting, quick add, today's tasks, this month's spending, latest journal entry. */
+/** Home dashboard: greeting, this month's spending, then today's tasks. */
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
@@ -48,12 +49,10 @@ public class HomeFragment extends Fragment {
 
         binding.cardTasks.setOnClickListener(v -> open(R.id.nav_tasks));
         binding.cardBudget.setOnClickListener(v -> open(R.id.nav_budget));
-        binding.cardJournal.setOnClickListener(v -> open(R.id.nav_journal));
 
         HomeViewModel vm = new ViewModelProvider(this).get(HomeViewModel.class);
         vm.tasks().observe(getViewLifecycleOwner(), this::renderTasks);
         vm.month().observe(getViewLifecycleOwner(), this::renderMonth);
-        vm.latest().observe(getViewLifecycleOwner(), this::renderLatest);
     }
 
     private void open(int tabId) {
@@ -109,28 +108,11 @@ public class HomeFragment extends Fragment {
         binding.budgetProgress.setProgressCompat(progress, true);
 
         long left = m.income - m.spent;
-        boolean over = left < 0;
-        int good = MaterialColors.getColor(binding.left, com.google.android.material.R.attr.colorTertiary);
-        int bad = MaterialColors.getColor(binding.left, androidx.appcompat.R.attr.colorError);
-        binding.left.setText(over ? getString(R.string.home_over, Money.format(-left))
+        int color = BudgetColors.forUsage(requireContext(), m.spent, m.income); // green → amber → red
+        binding.left.setText(left < 0 ? getString(R.string.home_over, Money.format(-left))
                 : getString(R.string.home_left, Money.format(left)));
-        binding.left.setTextColor(over ? bad : good);
-        binding.budgetProgress.setIndicatorColor(over ? bad
-                : MaterialColors.getColor(binding.left, androidx.appcompat.R.attr.colorPrimary));
-    }
-
-    private void renderLatest(@Nullable HomeViewModel.LatestEntry e) {
-        if (e == null) {
-            binding.journalTitle.setText(R.string.home_journal_empty);
-            binding.journalPreview.setVisibility(View.GONE);
-            binding.journalDate.setVisibility(View.GONE);
-            return;
-        }
-        binding.journalTitle.setText(e.title);
-        binding.journalPreview.setVisibility(e.body.trim().isEmpty() ? View.GONE : View.VISIBLE);
-        binding.journalPreview.setText(e.body.trim().replaceAll("\\s*\\n\\s*", " · "));
-        binding.journalDate.setVisibility(e.date == null ? View.GONE : View.VISIBLE);
-        if (e.date != null) binding.journalDate.setText(FriendlyDates.day(requireContext(), e.date));
+        binding.left.setTextColor(color);
+        binding.budgetProgress.setIndicatorColor(color);
     }
 
     private String greeting() {

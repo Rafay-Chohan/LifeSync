@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.lifesync.R;
+import com.example.lifesync.core.BudgetColors;
 import com.example.lifesync.core.DateRange;
 import com.example.lifesync.core.FriendlyDates;
 import com.example.lifesync.core.Money;
@@ -136,7 +137,6 @@ public class AnalyticsActivity extends AppCompatActivity {
 
     private void render(Report r) {
         current = r;
-        b.total.setText(Money.format(r.total));
         renderComparison(r);
         b.dailyAvg.setText(Money.format(r.dailyAverage));
         b.count.setText(String.valueOf(r.count));
@@ -145,6 +145,7 @@ public class AnalyticsActivity extends AppCompatActivity {
         boolean empty = r.count == 0;
         b.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
         b.details.setVisibility(empty ? View.GONE : View.VISIBLE);
+        b.categoryCard.setVisibility(empty ? View.GONE : View.VISIBLE);
         if (empty) return;
 
         renderSavings(r);
@@ -187,11 +188,11 @@ public class AnalyticsActivity extends AppCompatActivity {
         if (saved >= 0) {
             int rate = (int) Math.round(saved * 100.0 / income);
             b.savingsText.setText(getString(R.string.analytics_saved_of, Money.format(saved), Money.format(income), rate));
-            b.savingsBar.setIndicatorColor(tertiary);
+            b.savingsBar.setIndicatorColor(BudgetColors.forUsage(this, r.total, income));
             b.savingsBar.setProgressCompat((int) (saved * 1000 / income), true);
         } else {
             b.savingsText.setText(getString(R.string.analytics_overspent_of, Money.format(-saved), Money.format(income)));
-            b.savingsBar.setIndicatorColor(error);
+            b.savingsBar.setIndicatorColor(BudgetColors.forUsage(this, r.total, income));
             b.savingsBar.setProgressCompat(1000, true);
         }
     }

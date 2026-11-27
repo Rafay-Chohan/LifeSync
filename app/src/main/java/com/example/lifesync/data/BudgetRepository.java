@@ -47,7 +47,8 @@ public final class BudgetRepository {
     private BudgetRepository(Context context, String uid) {
         this.app = context.getApplicationContext();
         this.uid = uid;
-        this.expenses = new LiveDocs<>(db.collection("Expenses").whereEqualTo("userId", uid), Expense::from, NEWEST_FIRST);
+        this.expenses = new LiveDocs<>(db.collection("Expenses").whereEqualTo("userId", uid), Expense::from, NEWEST_FIRST)
+                .onChange(() -> com.example.lifesync.widget.Widgets.expensesChanged(app));
         this.income = new IncomeLiveData();
     }
 
@@ -140,6 +141,7 @@ public final class BudgetRepository {
                     value = com.example.lifesync.core.Docs.num(d, "income"); // v1: last document wins
                 }
                 setValue(value);
+                com.example.lifesync.widget.Widgets.expensesChanged(app);
             });
         }
 

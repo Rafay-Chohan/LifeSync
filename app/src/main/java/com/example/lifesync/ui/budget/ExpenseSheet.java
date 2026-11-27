@@ -58,6 +58,12 @@ public class ExpenseSheet extends BaseSheet {
         return s;
     }
 
+    /** Keyboard only when creating; editing opens with the keyboard closed. */
+    @Override
+    protected boolean showKeyboard() {
+        return editId() == null;
+    }
+
     @Nullable private String editId() {
         return getArguments() == null ? null : getArguments().getString(ARG_ID);
     }
@@ -98,7 +104,7 @@ public class ExpenseSheet extends BaseSheet {
         });
         b.save.setOnClickListener(v -> save());
         b.delete.setOnClickListener(v -> confirmDelete());
-        b.amount.requestFocus();
+        if (editId() == null) b.amount.requestFocus();
     }
 
     private void setUpCategories(@NonNull String current) {

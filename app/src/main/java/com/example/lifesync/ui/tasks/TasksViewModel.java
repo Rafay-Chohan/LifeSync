@@ -47,23 +47,28 @@ public class TasksViewModel extends AndroidViewModel {
         @Override public int hashCode() { return task.hashCode(); }
     }
 
+    /** Which tasks the list shows. */
+    public enum Filter { ALL, ACTIVE, COMPLETED }
+
     public static final class EmptyRow extends Row {
-        public final boolean completedTab;
-        EmptyRow(boolean completedTab) { this.completedTab = completedTab; }
+        public final Filter filter;
+        EmptyRow(Filter filter) { this.filter = filter; }
         int type() { return EMPTY; }
         String key() { return "empty"; }
-        @Override public boolean equals(Object o) { return o instanceof EmptyRow && ((EmptyRow) o).completedTab == completedTab; }
-        @Override public int hashCode() { return completedTab ? 1 : 0; }
+        @Override public boolean equals(Object o) { return o instanceof EmptyRow && ((EmptyRow) o).filter == filter; }
+        @Override public int hashCode() { return filter.hashCode(); }
     }
 
     public static final class Summary {
-        public final boolean completedTab;
-        public final int count, overdue;
-        Summary(boolean completedTab, int count, int overdue) { this.completedTab = completedTab; this.count = count; this.overdue = overdue; }
+        public final Filter filter;
+        public final int active, overdue, completed;
+        Summary(Filter filter, int active, int overdue, int completed) {
+            this.filter = filter; this.active = active; this.overdue = overdue; this.completed = completed;
+        }
     }
 
     private final TaskRepository repo;
-    private final MutableLiveData<Boolean> showCompleted = new MutableLiveData<>(false);
+    private final MutableLiveData<Filter> filter = new MutableLiveData<>(Filter.ALL);
     private final MediatorLiveData<List<Row>> rows = new MediatorLiveData<>();
     private final MutableLiveData<Summary> summary = new MutableLiveData<>();
 
@@ -71,52 +76,53 @@ public class TasksViewModel extends AndroidViewModel {
         super(app);
         repo = TaskRepository.get(app);
         rows.addSource(repo.tasks(), x -> rebuild());
-        rows.addSource(showCompleted, x -> rebuild());
+        rows.addSource(filter, x -> rebuild());
     }
 
     public TaskRepository repo() { return repo; }
     public LiveData<List<Row>> rows() { return rows; }
     public LiveData<Summary> summary() { return summary; }
-    public LiveData<Boolean> showCompleted() { return showCompleted; }
+    public LiveData<Filter> filter() { return filter; }
 
-    public void setShowCompleted(boolean v) {
-        if (!Boolean.valueOf(v).equals(showCompleted.getValue())) showCompleted.setValue(v);
+    public void setFilter(@NonNull Filter f) {
+        if (f != filter.getValue()) filter.setValue(f);
     }
 
     private void rebuild() {
         List<Task> all = repo.tasks().getValue();
         if (all == null) return;
-        boolean completedTab = Boolean.TRUE.equals(showCompleted.getValue());
+        Filter f = filter.getValue() == null ? Filter.ALL : filter.getValue();
         LocalDateTime now = LocalDateTime.now();
         LocalDate today = now.toLocalDate();
-        List<Row> out = new ArrayList<>();
 
-        if (completedTab) {
-            List<Task> done = new ArrayList<>();
-            for (Task t : all) if (t.isCompleted()) done.add(t);
-            Collections.reverse(done); // latest deadlines first
-            for (Task t : done) out.add(new TaskRow(t, false));
-            summary.setValue(new Summary(true, done.size(), 0));
-        } else {
-            List<Task> overdue = new ArrayList<>(), todayL = new ArrayList<>(), tomorrow = new ArrayList<>(),
-                    upcoming = new ArrayList<>(), someday = new ArrayList<>();
-            for (Task t : all) {
-                if (t.isCompleted()) continue;
-                if (t.isOverdue(now)) overdue.add(t);
-                else if (t.deadline == null) someday.add(t);
-                else if (t.deadline.date.equals(today)) todayL.add(t);
-                else if (t.deadline.date.equals(today.plusDays(1))) tomorrow.add(t);
-                else upcoming.add(t);
-            }
+        List<Task> overdue = new ArrayList<>(), todayL = new ArrayList<>(), tomorrow = new ArrayList<>(),
+                upcoming = new ArrayList<>(), someday = new ArrayList<>(), done = new ArrayList<>();
+        for (Task t : all) {
+            if (t.isCompleted()) done.add(t);
+            else if (t.isOverdue(now)) overdue.add(t);
+            else if (t.deadline == null) someday.add(t);
+            else if (t.deadline.date.equals(today)) todayL.add(t);
+            else if (t.deadline.date.equals(today.plusDays(1))) tomorrow.add(t);
+            else upcoming.add(t);
+        }
+        Collections.reverse(done); // most recent deadlines first
+        int active = overdue.size() + todayL.size() + tomorrow.size() + upcoming.size() + someday.size();
+        summary.setValue(new Summary(f, active, overdue.size(), done.size()));
+
+        List<Row> out = new ArrayList<>();
+        if (f != Filter.COMPLETED) {
             section(out, R.string.tasks_section_overdue, overdue, true);
             section(out, R.string.tasks_section_today, todayL, false);
             section(out, R.string.tasks_section_tomorrow, tomorrow, false);
             section(out, R.string.tasks_section_upcoming, upcoming, false);
             section(out, R.string.tasks_section_someday, someday, false);
-            int active = overdue.size() + todayL.size() + tomorrow.size() + upcoming.size() + someday.size();
-            summary.setValue(new Summary(false, active, overdue.size()));
         }
-        if (out.isEmpty()) out.add(new EmptyRow(completedTab));
+        if (f == Filter.ALL) {
+            section(out, R.string.tasks_completed, done, false); // completed always at the bottom
+        } else if (f == Filter.COMPLETED) {
+            for (Task t : done) out.add(new TaskRow(t, false));
+        }
+        if (out.isEmpty()) out.add(new EmptyRow(f));
         rows.setValue(Collections.unmodifiableList(out));
     }
 

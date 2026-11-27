@@ -12,7 +12,6 @@ import com.example.lifesync.core.LegacyDates;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.Query;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,7 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Home dashboard data. READ-ONLY: live listeners on the user's own Tasks, Expenses, Incomes and Logs.
+ * Home dashboard data. READ-ONLY: live listeners on the user's own Tasks, Expenses and Incomes.
  * Uses the same queries v1 already runs (so existing indexes and security rules cover them).
  */
 public class HomeViewModel extends ViewModel {
@@ -64,23 +63,8 @@ public class HomeViewModel extends ViewModel {
         }
     }
 
-    public static final class LatestEntry {
-        public final String title;
-        public final String body;
-        @Nullable public final LocalDate date;
-
-        LatestEntry(String title, String body, @Nullable LocalDate date) {
-            this.title = title;
-            this.body = body;
-            this.date = date;
-        }
-    }
-
     private final MutableLiveData<TasksSummary> tasks = new MutableLiveData<>();
     private final MutableLiveData<MonthSummary> month = new MutableLiveData<>();
-    /** Holds null when the user has no entries yet (after loading). */
-    private final MutableLiveData<LatestEntry> latest = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> latestLoaded = new MutableLiveData<>(false);
 
     private final List<ListenerRegistration> listeners = new ArrayList<>();
     private long income;
@@ -121,20 +105,6 @@ public class HomeViewModel extends ViewModel {
                     incomeLoaded = true;
                     publishMonth();
                 }));
-
-        listeners.add(db.collection("Logs").whereEqualTo("userId", uid)
-                .orderBy("date", Query.Direction.DESCENDING).limit(1)
-                .addSnapshotListener((snap, e) -> {
-                    if (snap == null) return;
-                    if (snap.isEmpty()) {
-                        latest.setValue(null);
-                    } else {
-                        DocumentSnapshot d = snap.getDocuments().get(0);
-                        latest.setValue(new LatestEntry(Docs.str(d, "name"), Docs.str(d, "data"),
-                                LegacyDates.parseDate(Docs.str(d, "date"))));
-                    }
-                    latestLoaded.setValue(true);
-                }));
     }
 
     private void publishMonth() {
@@ -171,8 +141,6 @@ public class HomeViewModel extends ViewModel {
 
     public LiveData<TasksSummary> tasks() { return tasks; }
     public LiveData<MonthSummary> month() { return month; }
-    public LiveData<LatestEntry> latest() { return latest; }
-    public LiveData<Boolean> latestLoaded() { return latestLoaded; }
 
     @Override
     protected void onCleared() {

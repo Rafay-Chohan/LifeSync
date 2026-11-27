@@ -72,7 +72,7 @@ class JournalAdapter extends ListAdapter<JournalViewModel.Row, RecyclerView.View
                 String pattern = r.month.getYear() == YearMonth.now().getYear() ? "MMMM" : "MMMM yyyy";
                 b.day.setText(r.month.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault())));
             }
-            b.total.setText(String.valueOf(r.count));
+            b.total.setVisibility(View.GONE); // no per-month counts
         }
     }
 

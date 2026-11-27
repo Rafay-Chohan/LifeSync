@@ -10,9 +10,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lifesync.R;
+import com.example.lifesync.core.ListScroll;
 import com.example.lifesync.core.SwipeToDelete;
 import com.example.lifesync.core.Undo;
 import com.example.lifesync.data.Task;
@@ -39,13 +39,7 @@ public class TasksFragment extends Fragment implements TasksAdapter.Listener {
         adapter = new TasksAdapter(this);
         b.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.list.setAdapter(adapter);
-        b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                if (dy > 8) b.addTask.shrink();
-                else if (dy < -8) b.addTask.extend();
-            }
-        });
+        ListScroll.keepNewItemsVisible(b.list, adapter);
         SwipeToDelete.attach(b.list, new SwipeToDelete.Callbacks() {
             @Override public boolean canSwipe(int position) { return adapter.isTask(position); }
             @Override public void onSwiped(int position) { deleteWithUndo(adapter.taskAt(position)); }
@@ -57,17 +51,27 @@ public class TasksFragment extends Fragment implements TasksAdapter.Listener {
             }
         });
         b.filter.setOnCheckedStateChangeListener((g, ids) -> {
-            if (!ids.isEmpty()) vm.setShowCompleted(ids.get(0) == R.id.fCompleted);
+            if (ids.isEmpty()) return;
+            int id = ids.get(0);
+            vm.setFilter(id == R.id.fCompleted ? TasksViewModel.Filter.COMPLETED
+                    : id == R.id.fActive ? TasksViewModel.Filter.ACTIVE : TasksViewModel.Filter.ALL);
         });
 
-        vm.showCompleted().observe(getViewLifecycleOwner(), done -> {
-            int chip = Boolean.TRUE.equals(done) ? R.id.fCompleted : R.id.fActive;
+        vm.filter().observe(getViewLifecycleOwner(), f -> {
+            int chip = f == TasksViewModel.Filter.COMPLETED ? R.id.fCompleted
+                    : f == TasksViewModel.Filter.ACTIVE ? R.id.fActive : R.id.fAll;
             if (b.filter.getCheckedChipId() != chip) b.filter.check(chip);
         });
-        vm.summary().observe(getViewLifecycleOwner(), s -> b.summary.setText(s.completedTab
-                ? getString(R.string.tasks_summary_done, s.count)
-                : s.overdue > 0 ? getString(R.string.tasks_summary_overdue, s.count, s.overdue)
-                : getString(R.string.tasks_summary, s.count)));
+        vm.summary().observe(getViewLifecycleOwner(), s -> {
+            String text;
+            if (s.filter == TasksViewModel.Filter.COMPLETED) text = getString(R.string.tasks_summary_done, s.completed);
+            else if (s.overdue > 0) text = getString(R.string.tasks_summary_overdue, s.active, s.overdue);
+            else text = getString(R.string.tasks_summary, s.active);
+            if (s.filter == TasksViewModel.Filter.ALL && s.completed > 0) {
+                text += " · " + getString(R.string.tasks_summary_done, s.completed);
+            }
+            b.summary.setText(text);
+        });
         vm.rows().observe(getViewLifecycleOwner(), adapter::submitList);
     }
 
@@ -90,6 +94,18 @@ public class TasksFragment extends Fragment implements TasksAdapter.Listener {
         Map<String, Object> original = vm.repo().delete(t.id);
         Undo.show(b.getRoot(), b.addTask, R.string.tasks_deleted,
                 original == null ? null : () -> vm.repo().restore(t.id, original));
+    }
+
+    /** Widget "+" buttons open the app here with an add action. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getActivity() instanceof com.example.lifesync.MainActivity
+                && ((com.example.lifesync.MainActivity) getActivity()).consumeAction(com.example.lifesync.MainActivity.ACTION_ADD_TASK)) {
+            if (getChildFragmentManager().findFragmentByTag("task") == null) {
+                TaskSheet.newTask().show(getChildFragmentManager(), "task");
+            }
+        }
     }
 
     @Override

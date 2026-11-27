@@ -98,25 +98,17 @@ class BudgetAdapter extends ListAdapter<BudgetViewModel.Row, RecyclerView.ViewHo
         }
 
         void bind(BudgetViewModel.SummaryRow s) {
-            Context c = b.getRoot().getContext();
+            int onSurface = MaterialColors.getColor(b.income, com.google.android.material.R.attr.colorOnSurface);
             b.spent.setText(Money.format(s.spent));
             if (s.income <= 0) {
                 b.income.setText(R.string.budget_income_set);
                 b.income.setTextColor(MaterialColors.getColor(b.income, androidx.appcompat.R.attr.colorPrimary));
-                b.left.setText("—");
-                b.left.setTextColor(MaterialColors.getColor(b.left, com.google.android.material.R.attr.colorOnSurfaceVariant));
-                b.leftLabel.setText(R.string.budget_left);
+                b.saved.setText("—");
                 return;
             }
             b.income.setText(Money.format(s.income));
-            b.income.setTextColor(MaterialColors.getColor(b.income, com.google.android.material.R.attr.colorOnSurface));
-            long left = s.income - s.spent;
-            boolean over = left < 0;
-            b.leftLabel.setText(over ? R.string.budget_over : R.string.budget_left);
-            b.left.setText(Money.format(Math.abs(left)));
-            b.left.setTextColor(over
-                    ? MaterialColors.getColor(b.left, androidx.appcompat.R.attr.colorError)
-                    : MaterialColors.getColor(b.left, com.google.android.material.R.attr.colorTertiary));
+            b.income.setTextColor(onSurface);
+            b.saved.setText(Money.format(s.income - s.spent)); // negative shows as "−Rs. …"; same colour as the others
         }
     }
 

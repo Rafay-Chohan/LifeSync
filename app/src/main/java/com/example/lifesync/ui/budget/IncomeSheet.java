@@ -19,6 +19,13 @@ public class IncomeSheet extends BaseSheet {
 
     private SheetIncomeBinding b;
 
+    /** Setting income for the first time opens the keyboard; changing an existing one doesn't. */
+    @Override
+    protected boolean showKeyboard() {
+        Long current = BudgetRepository.get(requireContext()).income().getValue();
+        return current == null || current <= 0;
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
@@ -38,7 +45,7 @@ public class IncomeSheet extends BaseSheet {
             if (id == EditorInfo.IME_ACTION_DONE) { save(); return true; }
             return false;
         });
-        b.income.requestFocus();
+        if (showKeyboard()) b.income.requestFocus();
     }
 
     private void save() {

@@ -27,11 +27,18 @@ public final class LiveDocs<T> extends LiveData<List<T>> {
     private final Comparator<T> order;
     private final Map<String, Map<String, Object>> raw = new HashMap<>();
     private ListenerRegistration reg;
+    @Nullable private Runnable onChange;
 
     public LiveDocs(@NonNull Query query, @NonNull Function<DocumentSnapshot, T> mapper, @NonNull Comparator<T> order) {
         this.query = query;
         this.mapper = mapper;
         this.order = order;
+    }
+
+    /** Extra callback after each change (e.g. refresh home-screen widgets). */
+    public LiveDocs<T> onChange(@Nullable Runnable r) {
+        this.onChange = r;
+        return this;
     }
 
     /** Exact stored fields of a document from the latest snapshot (null if unknown). */
@@ -53,6 +60,7 @@ public final class LiveDocs<T> extends LiveData<List<T>> {
             }
             Collections.sort(list, order);
             setValue(Collections.unmodifiableList(list));
+            if (onChange != null && !snap.getMetadata().hasPendingWrites()) onChange.run();
         });
     }
 
