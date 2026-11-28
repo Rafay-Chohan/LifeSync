@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LifeSync palette (dark). Same names as values/colors.xml. -->
+    <color name="md_primary">#ABC7FF</color>
+    <color name="md_onPrimary">#002F65</color>
+    <color name="md_primaryContainer">#1E4787</color>
+    <color name="md_onPrimaryContainer">#D7E3FF</color>
+
+    <color name="md_secondary">#BFC6DC</color>
+    <color name="md_onSecondary">#293041</color>
+    <color name="md_secondaryContainer">#3F4759</color>
+    <color name="md_onSecondaryContainer">#DBE2F9</color>
+
+    <color name="md_tertiary">#98D5AE</color>
+    <color name="md_onTertiary">#00391F</color>
+    <color name="md_tertiaryContainer">#145234</color>
+    <color name="md_onTertiaryContainer">#B4F1C8</color>
+
+    <color name="md_error">#FFB4AB</color>
+    <color name="md_onError">#690005</color>
+    <color name="md_errorContainer">#93000A</color>
+    <color name="md_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_surface">#111318</color>
+    <color name="md_onSurface">#E2E2E9</color>
+    <color name="md_surfaceVariant">#44474F</color>
+    <color name="md_onSurfaceVariant">#C4C6D0</color>
+    <color name="md_outline">#8E9099</color>
+    <color name="md_outlineVariant">#44474F</color>
+    <color name="md_surfaceContainerLowest">#0C0E13</color>
+    <color name="md_surfaceContainerLow">#191C20</color>
+    <color name="md_surfaceContainer">#1D2024</color>
+    <color name="md_surfaceContainerHigh">#282A2F</color>
+    <color name="md_surfaceContainerHighest">#33353A</color>
+    <color name="md_inverseSurface">#E2E2E9</color>
+    <color name="md_inverseOnSurface">#2E3036</color>
+    <color name="md_inversePrimary">#2F5FA8</color>
+
+    <color name="status_completed">#7DD8A8</color>
+    <color name="status_completed_container">#0F4A30</color>
+    <color name="status_pending">#FFB95C</color>
+    <color name="status_pending_container">#5A3800</color>
+    <color name="status_missed">#FF8A80</color>
+    <color name="status_missed_container">#6B140F</color>
+
+    <!-- Chart categorical palette (dataviz reference, validated light/dark). Fixed per category. -->
+    <color name="cat_1">#3987e5</color>
+    <color name="cat_2">#d95926</color>
+    <color name="cat_3">#199e70</color>
+    <color name="cat_4">#c98500</color>
+    <color name="cat_5">#d55181</color>
+    <color name="cat_6">#0ca30c</color>
+    <color name="cat_7">#9085e9</color>
+    <color name="cat_8">#e66767</color>
+    <!-- Slots 9-16: every category has its own colour (validated adjacent pairs, light + dark). -->
+    <color name="cat_9">#1592a8</color>
+    <color name="cat_10">#b8794a</color>
+    <color name="cat_11">#6f84e8</color>
+    <color name="cat_12">#6f9e1c</color>
+    <color name="cat_13">#db5c98</color>
+    <color name="cat_14">#4a97d4</color>
+    <color name="cat_15">#9a8a18</color>
+    <color name="cat_16">#b06bc2</color>
+</resources>

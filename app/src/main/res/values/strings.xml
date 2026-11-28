@@ -1,0 +1,309 @@
+<resources>
+    <string name="app_name">LifeSync</string>
+    <string name="_2nd_page">2nd Page</string>
+    <string name="task_manager">Task Manager</string>
+    <string name="budget_tracker">Budget Tracker</string>
+    <string name="journal">Journal</string>
+    <string name="main_page">Main Page</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="btn_add">+</string>
+    <string name="name">Name</string>
+    <string name="deadline_date">Select Date</string>
+    <string name="deadline_time">Select Time</string>
+    <string name="priority">Priority (1(Low)-5(High))</string>
+    <string name="duration">Duration(hours)</string>
+    <string name="backAddTask">Back</string>
+    <string name="deletebtn">Remove</string>
+    <string name="amount">Amount</string>
+    <string name="refresh">Refresh</string>
+    <string name="priority_1_low_3_high">Priority(1(low)-3(high))</string>
+    <string name="change_status">Change Status</string>
+    <string name="category">Category</string>
+    <string name="edit">Edit</string>
+    <string name="savings">SAVINGS:</string>
+    <string name="income">INCOME:</string>
+    <string name="spent">SPENT:</string>
+    <string name="expenses">Expenses</string>
+    <string name="select_category">Select Category</string>
+    <string name="enter_income_monthly">Enter Income (Monthly)</string>
+    <string-array name="category_items">
+        <item>Other</item>
+        <item>Food</item>
+        <item>HealthCare</item>
+        <item>Clothes</item>
+        <item>Entertainment</item>
+        <item>Subscriptions</item>
+        <item>Transportation</item>
+        <item>Travel</item>
+    </string-array>
+    
+    <string name="add_widget">Add widget</string>
+    
+    <string name="add_new_task">Add New Task</string>
+
+    <!-- 2.0: navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_budget">Budget</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- 2.0: sign in -->
+    <string name="sign_in_tagline">Tasks, budget and journal — in one place.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="sign_in_failed">Couldn\'t sign in. Please try again.</string>
+    <string name="sign_in_no_network">You\'re offline. Connect to the internet and try again.</string>
+    <string name="sign_in_no_accounts">No Google account found on this device. Add one in Settings, then try again.</string>
+
+    <!-- 2.0: home -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_with_name">%1$s, %2$s</string>
+
+    <!-- 2.0: profile / settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_confirm_title">Sign out?</string>
+    <string name="sign_out_confirm_message">You can sign back in any time with the same Google account. Your data stays saved.</string>
+    <string name="cancel">Cancel</string>
+    <string name="app_version_label">LifeSync %1$s</string>
+
+    <!-- 2.0: home dashboard -->
+    <string name="home_today">Today</string>
+    <string name="home_tasks_summary_none">You\'re all caught up</string>
+    <string name="home_tasks_due_today">%1$d due today</string>
+    <string name="home_tasks_overdue">%1$d overdue</string>
+    <string name="home_tasks_pending">%1$d pending</string>
+    <string name="home_no_deadline">No deadline</string>
+    <string name="home_this_month">This month</string>
+    <string name="home_spent_of_income">spent of %1$s</string>
+    <string name="home_left">%1$s left</string>
+    <string name="home_over">%1$s over budget</string>
+    <string name="home_journal">Journal</string>
+    <string name="home_journal_empty">Nothing written yet. Capture a thought?</string>
+    <string name="home_see_all">See all</string>
+    <string name="due_today_at">Today, %1$s</string>
+    <string name="due_tomorrow_at">Tomorrow, %1$s</string>
+    <string name="due_today">Today</string>
+    <string name="due_tomorrow">Tomorrow</string>
+    <string name="due_yesterday">Yesterday</string>
+
+    <!-- 2.0: budget -->
+    <string name="budget_title">Budget</string>
+    <string name="budget_analytics">Analytics</string>
+    <string name="budget_spent">Spent</string>
+    <string name="budget_income">Income</string>
+    <string name="budget_left">Left</string>
+    <string name="budget_saved">Saved</string>
+    <string name="budget_over">Over</string>
+    <string name="budget_add_expense">Add expense</string>
+    <string name="budget_empty_body">Tap “Add expense” to log one.</string>
+    <string name="budget_deleted">Expense deleted</string>
+    <string name="undo">Undo</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="expense_new">New expense</string>
+    <string name="expense_edit">Edit expense</string>
+    <string name="expense_amount">Amount</string>
+    <string name="expense_name">What was it for?</string>
+    <string name="expense_category">Category</string>
+    <string name="expense_date">Date</string>
+    <string name="expense_amount_error">Enter an amount above 0</string>
+    <string name="expense_name_error">Add a short name</string>
+    <string name="expense_delete_title">Delete this expense?</string>
+    <string name="currency_prefix">Rs.</string>
+    <string name="income_title">Monthly income</string>
+    <string name="income_hint">Used to work out what\'s left each month.</string>
+    <string name="income_error">Enter 0 or more</string>
+    <string name="write_failed">Couldn\'t save. Check your connection and try again.</string>
+
+    <!-- categories (stored values are the v1 strings; these are display labels) -->
+    <string name="cat_food">Food</string>
+    <string name="cat_subscriptions">Subscriptions</string>
+    <string name="cat_transport">Transport</string>
+    <string name="cat_entertainment">Entertainment</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_clothes">Clothes</string>
+    <string name="cat_travel">Travel</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_bills">Bills &amp; utilities</string>
+    <string name="cat_investments">Investments</string>
+    <string name="cat_rent">Rent</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_education">Education</string>
+    <string name="cat_games">Games</string>
+    <string name="cat_gifts">Gifts &amp; charity</string>
+    <string name="cat_personal">Personal care</string>
+
+    <!-- 2.0: analytics -->
+    <string name="analytics_this_month">This month</string>
+    <string name="analytics_last_month">Last month</string>
+    <string name="analytics_3_months">3 months</string>
+    <string name="analytics_this_year">This year</string>
+    <string name="analytics_custom">Custom</string>
+    <string name="analytics_total_spent">Total spent</string>
+    <string name="analytics_vs_prev_up">%1$s%% more than the previous period</string>
+    <string name="analytics_vs_prev_down">%1$s%% less than the previous period</string>
+    <string name="analytics_vs_prev_same">Same as the previous period</string>
+    <string name="analytics_vs_prev_none">No spending in the previous period to compare</string>
+    <string name="analytics_daily_avg">Daily average</string>
+    <string name="analytics_count">Expenses</string>
+    <string name="analytics_biggest">Biggest</string>
+    <string name="analytics_by_category">By category</string>
+    <string name="analytics_trend">Spending over time</string>
+    <string name="analytics_trend_hint">Tap a bar to see its total</string>
+    <string name="analytics_top">Largest expenses</string>
+    <string name="analytics_insights">Insights</string>
+    <string name="analytics_savings">Savings</string>
+    <string name="analytics_saved_of">Saved %1$s of %2$s income (%3$d%%)</string>
+    <string name="analytics_overspent_of">Spent %1$s more than your %2$s income</string>
+    <string name="analytics_empty">No expenses in this period</string>
+    <string name="insight_top_category">%1$s was your biggest category: %2$d%% of spending.</string>
+    <string name="insight_busiest_day">You spend the most on %1$ss.</string>
+    <string name="insight_big_expense">Your largest expense, %1$s, was %2$d%% of the total.</string>
+    <string name="insight_no_spend_days">%1$d days with no spending.</string>
+
+    <!-- 2.0: shared date ranges -->
+    <string name="range_this_month_lower">this month</string>
+    <string name="range_last_month_lower">last month</string>
+    <string name="range_3_months_lower">the last 3 months</string>
+    <string name="range_this_year_lower">this year</string>
+    <string name="budget_count_one">%1$d expense</string>
+    <string name="budget_count_many">%1$d expenses</string>
+    <string name="budget_income_set">Set income</string>
+    <string name="budget_empty_range">No expenses in %1$s</string>
+    <string name="home_set_income">Set your monthly income</string>
+
+    <!-- 2.0: tasks -->
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_all">All</string>
+    <string name="tasks_active">To do</string>
+    <string name="tasks_completed">Completed</string>
+    <string name="tasks_add">Add task</string>
+    <string name="tasks_new">New task</string>
+    <string name="tasks_edit">Edit task</string>
+    <string name="tasks_name">What needs doing?</string>
+    <string name="tasks_name_error">Give the task a name</string>
+    <string name="tasks_date">Due date</string>
+    <string name="tasks_time">Time</string>
+    <string name="tasks_priority">Priority</string>
+    <string name="tasks_duration">Duration</string>
+    <string name="tasks_hours_suffix">hours</string>
+    <string name="tasks_duration_error">Enter hours, e.g. 1.5</string>
+    <string name="tasks_section_overdue">Overdue</string>
+    <string name="tasks_section_today">Today</string>
+    <string name="tasks_section_tomorrow">Tomorrow</string>
+    <string name="tasks_section_upcoming">Upcoming</string>
+    <string name="tasks_section_someday">No due date</string>
+    <string name="tasks_summary">%1$d to do</string>
+    <string name="tasks_summary_overdue">%1$d to do · %2$d overdue</string>
+    <string name="tasks_summary_done">%1$d completed</string>
+    <string name="tasks_empty_active">Nothing to do</string>
+    <string name="tasks_empty_active_body">Enjoy the free time, or add a task.</string>
+    <string name="tasks_empty_done">No completed tasks yet</string>
+    <string name="tasks_empty_done_body">Tick a task off and it will show up here.</string>
+    <string name="tasks_completed_msg">Task completed</string>
+    <string name="tasks_reopened_msg">Task moved back to To do</string>
+    <string name="tasks_deleted">Task deleted</string>
+    <string name="tasks_delete_title">Delete this task?</string>
+    <string name="tasks_mark_done">Mark as done</string>
+    <string name="tasks_mark_not_done">Mark as not done</string>
+    <string name="priority_none">None</string>
+    <string name="priority_1">Lowest</string>
+    <string name="priority_2">Low</string>
+    <string name="priority_3">Medium</string>
+    <string name="priority_4">High</string>
+    <string name="priority_5">Highest</string>
+    <string name="duration_hours">%1$s h</string>
+    <string name="clear">Clear</string>
+
+    <!-- 2.0: journal -->
+    <string name="journal_title">Journal</string>
+    <string name="journal_search">Search entries</string>
+    <string name="journal_new">New entry</string>
+    <string name="journal_count_one">%1$d entry</string>
+    <string name="journal_count_many">%1$d entries</string>
+    <string name="journal_empty">No entries yet</string>
+    <string name="journal_empty_body">Write down a thought, a win, or how today went.</string>
+    <string name="journal_no_results">No entries match “%1$s”</string>
+    <string name="journal_title_hint">Title</string>
+    <string name="journal_body_hint">Start writing…</string>
+    <string name="journal_deleted">Entry deleted</string>
+    <string name="journal_delete_title">Delete this entry?</string>
+    <string name="journal_untitled">Untitled</string>
+
+    <!-- 2.0: journal lock + settings -->
+    <string name="lock_title">Journal is locked</string>
+    <string name="lock_body">Unlock with your fingerprint, face or screen lock.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock journal</string>
+    <string name="lock_prompt_subtitle">Confirm it\'s you</string>
+    <string name="lock_confirm_on">Turn on journal lock</string>
+    <string name="lock_confirm_off">Turn off journal lock</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_journal_lock">Lock journal</string>
+    <string name="settings_journal_lock_sub">Ask for fingerprint, face or screen lock</string>
+    <string name="settings_journal_lock_unavailable">Set up a screen lock on this phone to use this</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_daily_reminder">Daily task reminder</string>
+    <string name="settings_daily_reminder_sub">One summary of tasks due today or overdue</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_notifications_off">Notifications are turned off for LifeSync</string>
+    <string name="settings_notifications_allow">Allow</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_up_to_date">Up to date</string>
+    <string name="settings_update_available">Version %1$s is available</string>
+
+    <!-- 2.0: notifications -->
+    <string name="notif_channel_name">Task reminders</string>
+    <string name="notif_channel_desc">A daily summary of tasks due today or overdue</string>
+    <string name="notif_title_both">%1$d due today · %2$d overdue</string>
+    <plurals name="notif_title_today">
+        <item quantity="one">%d task due today</item>
+        <item quantity="other">%d tasks due today</item>
+    </plurals>
+    <plurals name="notif_title_overdue">
+        <item quantity="one">%d overdue task</item>
+        <item quantity="other">%d overdue tasks</item>
+    </plurals>
+    <string name="notif_today">today</string>
+    <string name="notif_overdue">overdue</string>
+    <string name="notif_text">Tap to see your tasks</string>
+    <string name="notif_more">+%1$d more</string>
+
+    <!-- 2.0: widgets -->
+    <string name="widget_tasks_description">Your open tasks, overdue first</string>
+    <string name="widget_expense_description">This month\'s spending at a glance</string>
+    <string name="widget_tasks_empty">All caught up</string>
+    <string name="widget_tasks_label">LifeSync tasks</string>
+    <string name="widget_expense_label">LifeSync budget</string>
+    <string name="widget_tasks_count">%1$d to do</string>
+    <string name="widget_tasks_count_overdue">%1$d to do · %2$d overdue</string>
+    <string name="widget_sign_in">Open LifeSync to sign in</string>
+    <string name="widget_of_income">of %1$s</string>
+    <string name="widget_no_income">Set your monthly income in Budget</string>
+
+    <!-- 2.0: custom categories -->
+    <string name="category_add">Add category…</string>
+    <string name="category_add_short">Add</string>
+    <string name="category_new_title">New category</string>
+    <string name="category_new_hint">Name, e.g. Pets</string>
+    <string name="category_new_error">Give the category a name</string>
+
+    <!-- 2.0: settings page + home customisation -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_summary">Appearance, home, privacy, reminders</string>
+    <string name="settings_home">Home</string>
+    <string name="settings_home_sub">Choose which cards show on Home. Drag to reorder.</string>
+    <string name="home_customize">Customize home</string>
+    <string name="home_empty_title">Your home is empty</string>
+    <string name="home_empty_body">Pick the cards you want to see.</string>
+    <string name="home_empty_action">Customize</string>
+    <string name="settings_drag_handle">Drag to reorder</string>
+</resources>

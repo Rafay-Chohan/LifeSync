@@ -1,0 +1,161 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        LifeSync 2.0 theme. Defined ONCE: light/dark come from values(-night)/colors.xml,
+        so there are no duplicated night styles to drift apart.
+    -->
+    <style name="Base.Theme.LifeSync" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/md_primary</item>
+        <item name="colorOnPrimary">@color/md_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/md_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/md_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/md_secondary</item>
+        <item name="colorOnSecondary">@color/md_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/md_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/md_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/md_tertiary</item>
+        <item name="colorOnTertiary">@color/md_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/md_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_onTertiaryContainer</item>
+        <item name="colorError">@color/md_error</item>
+        <item name="colorOnError">@color/md_onError</item>
+        <item name="colorErrorContainer">@color/md_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/md_onErrorContainer</item>
+        <item name="android:colorBackground">@color/md_surface</item>
+        <item name="colorOnBackground">@color/md_onSurface</item>
+        <item name="colorSurface">@color/md_surface</item>
+        <item name="colorOnSurface">@color/md_onSurface</item>
+        <item name="colorSurfaceVariant">@color/md_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/md_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_outline</item>
+        <item name="colorOutlineVariant">@color/md_outlineVariant</item>
+        <item name="colorSurfaceContainerLowest">@color/md_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/md_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/md_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/md_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/md_surfaceContainerHighest</item>
+        <item name="colorSurfaceInverse">@color/md_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/md_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/md_inversePrimary</item>
+
+        <!-- Rounded, consistent shapes -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LifeSync.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LifeSync.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LifeSync.Large</item>
+
+        <!-- Component defaults -->
+        <item name="materialCardViewStyle">@style/Widget.LifeSync.Card</item>
+        <item name="bottomNavigationStyle">@style/Widget.LifeSync.BottomNavigation</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LifeSync.Dialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.LifeSync.BottomSheet</item>
+        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox</item>
+        <item name="materialButtonStyle">@style/Widget.LifeSync.Button</item>
+        <item name="floatingActionButtonStyle">@style/Widget.LifeSync.FAB</item>
+
+        <!-- Bars are drawn by the app (edge-to-edge) -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    </style>
+
+    <style name="Theme.LifeSync" parent="Base.Theme.LifeSync" />
+
+    <style name="Theme.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/md_surface</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/white</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.LifeSync</item>
+    </style>
+
+    <!-- Shapes -->
+    <style name="ShapeAppearance.LifeSync.Small" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LifeSync.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="ShapeAppearance.LifeSync.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="ShapeAppearance.LifeSync.Full" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Components -->
+    <style name="Widget.LifeSync.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.LifeSync.Medium</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+    <style name="Widget.LifeSync.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+    <style name="Widget.LifeSync.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.LifeSync.FabShape</item>
+    </style>
+    <style name="ShapeAppearance.LifeSync.FabShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+    <!-- Home quick-add buttons: tonal, icon above label feel, compact -->
+    <style name="Widget.LifeSync.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.LifeSync.Full</item>
+    </style>
+    <style name="ThemeOverlay.LifeSync.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.LifeSync.Large</item>
+    </style>
+    <style name="ThemeOverlay.LifeSync.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.LifeSync.BottomSheet</item>
+    </style>
+    <style name="Widget.LifeSync.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearance.LifeSync.Large</item>
+    </style>
+
+    <!-- Text -->
+    <style name="TextAppearance.LifeSync.ScreenTitle" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.LifeSync.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!--
+        Legacy styles used by v1 screens. They now resolve from theme attributes, so they look right in
+        both light and dark until each screen is rebuilt (then they are deleted).
+    -->
+    <style name="ScreenBackground">
+        <item name="android:background">?attr/colorSurface</item>
+    </style>
+    <!-- Every FAB/icon button in the app: primary container + on-primary-container icon (M3 standard). -->
+    <style name="Button">
+        <item name="android:backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+        <item name="android:tint">?attr/colorOnPrimaryContainer</item>
+        <item name="tint">?attr/colorOnPrimaryContainer</item>
+    </style>
+    <style name="viewBackground">
+        <item name="android:backgroundTint">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextColor">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="roundAddBtn">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Home-screen widget -->
+    <style name="Theme.Starting.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault">
+        <item name="appWidgetRadius">16dp</item>
+        <item name="appWidgetInnerRadius">8dp</item>
+    </style>
+    <style name="Theme.Starting.AppWidgetContainer" parent="Theme.Starting.AppWidgetContainerParent">
+        <item name="appWidgetPadding">16dp</item>
+    </style>
+</resources>
