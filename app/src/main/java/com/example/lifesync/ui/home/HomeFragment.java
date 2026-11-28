@@ -15,7 +15,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.lifesync.MainActivity;
 import com.example.lifesync.R;
+import com.example.lifesync.core.AppSettings;
 import com.example.lifesync.core.Auth;
+import com.example.lifesync.core.HomeCard;
 import com.example.lifesync.core.BudgetColors;
 import com.example.lifesync.core.FriendlyDates;
 import com.example.lifesync.core.Money;
@@ -48,11 +50,38 @@ public class HomeFragment extends Fragment {
         binding.greeting.setText(greeting());
 
         binding.cardTasks.setOnClickListener(v -> open(R.id.nav_tasks));
+        binding.customize.setOnClickListener(v -> openSettings());
+        binding.homeEmptyAction.setOnClickListener(v -> openSettings());
         binding.cardBudget.setOnClickListener(v -> open(R.id.nav_budget));
 
         HomeViewModel vm = new ViewModelProvider(this).get(HomeViewModel.class);
         vm.tasks().observe(getViewLifecycleOwner(), this::renderTasks);
         vm.month().observe(getViewLifecycleOwner(), this::renderMonth);
+    }
+
+    /** Re-applies the card order / visibility chosen in Settings → Home every time Home is shown. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        applyCardLayout();
+    }
+
+    private void applyCardLayout() {
+        if (binding == null) return;
+        binding.cards.removeAllViews();
+        int shown = 0;
+        for (HomeCard card : AppSettings.homeOrder(requireContext())) {
+            View v = card == HomeCard.BUDGET ? binding.cardBudget : binding.cardTasks;
+            binding.cards.addView(v);
+            boolean visible = AppSettings.homeCardVisible(requireContext(), card);
+            v.setVisibility(visible ? View.VISIBLE : View.GONE);
+            if (visible) shown++;
+        }
+        binding.homeEmpty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void openSettings() {
+        startActivity(new android.content.Intent(requireContext(), com.example.lifesync.ui.settings.SettingsActivity.class));
     }
 
     private void open(int tabId) {

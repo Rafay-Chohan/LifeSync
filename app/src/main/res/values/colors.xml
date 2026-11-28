@@ -73,4 +73,13 @@
     <color name="cat_6">#008300</color>
     <color name="cat_7">#6250d6</color>
     <color name="cat_8">#e34948</color>
+    <!-- Slots 9-16: every category has its own colour (validated adjacent pairs, light + dark). -->
+    <color name="cat_9">#0f8fa8</color>
+    <color name="cat_10">#9a5b2e</color>
+    <color name="cat_11">#3346a8</color>
+    <color name="cat_12">#7aa317</color>
+    <color name="cat_13">#c0367a</color>
+    <color name="cat_14">#5aa9e6</color>
+    <color name="cat_15">#9c8a00</color>
+    <color name="cat_16">#8e3f9e</color>
 </resources>

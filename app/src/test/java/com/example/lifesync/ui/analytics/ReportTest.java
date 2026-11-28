@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.lifesync.data.Category;
+import com.example.lifesync.data.CategoryRef;
 import com.example.lifesync.data.Expense;
 
 import org.junit.Test;
@@ -24,7 +25,7 @@ public class ReportTest {
     private final List<Expense> data = Arrays.asList(
             e("a", 2500, "2026-11-26", "Food"),
             e("b", 1500, "2026-11-26", "Subscriptions"),
-            e("c", 1000, "2026-11-03", "jazz cash"),   // legacy free text -> Other
+            e("c", 1000, "2026-11-03", "jazz cash"),   // user's own category -> its own slice
             e("d", 300, "2026-10-15", "Food"),         // previous month
             e("e", 999, null, "Food"));                 // undated: ignored
 
@@ -38,11 +39,12 @@ public class ReportTest {
         assertEquals("a", r.biggest.id);
         assertEquals(Long.valueOf(300), r.previousTotal);
         assertEquals(Long.valueOf(10000), r.periodIncome);
-        assertEquals(Category.FOOD, r.byCategoryRanked.get(0).category);
-        // fixed order follows Category order, not rank
-        assertEquals(Category.FOOD, r.byCategoryFixed.get(0).category);
-        assertEquals(Category.SUBSCRIPTIONS, r.byCategoryFixed.get(1).category);
-        assertEquals(Category.OTHER, r.byCategoryFixed.get(2).category);
+        assertEquals(CategoryRef.of(Category.FOOD), r.byCategoryRanked.get(0).category);
+        // fixed order: built-ins in Category order, then custom categories (named, never folded)
+        assertEquals(CategoryRef.of(Category.FOOD), r.byCategoryFixed.get(0).category);
+        assertEquals(CategoryRef.of(Category.SUBSCRIPTIONS), r.byCategoryFixed.get(1).category);
+        assertEquals("jazz cash", r.byCategoryFixed.get(2).category.custom);
+        assertEquals(3, r.byCategoryFixed.size());
         assertFalse(r.trend.get(0).monthly);
         assertEquals(26, r.trend.size());
         assertEquals(4000, r.trend.get(25).total);
@@ -57,6 +59,16 @@ public class ReportTest {
         assertEquals(11, r.trend.size()); // Jan–Nov: months after today are not drawn
         assertEquals(5300, r.total);
         assertEquals(Long.valueOf(120_000), r.periodIncome); // whole year × 10,000
+    }
+
+    @Test
+    public void customCategoriesGroupCaseInsensitively() {
+        java.util.List<Expense> d = java.util.Arrays.asList(
+                e("x", 100, "2026-11-02", "Pets"), e("y", 50, "2026-11-03", "pets"), e("z", 10, "2026-11-04", ""));
+        Report r = Report.compute(d, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), 0, LocalDate.of(2026, 11, 26));
+        assertEquals(2, r.byCategoryFixed.size());              // "Pets" + Other (empty)
+        assertEquals(150, r.byCategoryRanked.get(0).amount);    // Pets + pets together
+        assertEquals(CategoryRef.of(Category.OTHER), r.byCategoryRanked.get(1).category);
     }
 
     @Test

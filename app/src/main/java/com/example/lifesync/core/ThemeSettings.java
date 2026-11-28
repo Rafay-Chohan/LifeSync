@@ -1,7 +1,9 @@
 package com.example.lifesync.core;
 
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -43,12 +45,33 @@ public final class ThemeSettings {
     /** Call once from {@code Application.onCreate}. */
     public static void applySaved(@NonNull Context context) {
         AppCompatDelegate.setDefaultNightMode(get(context));
+        syncSystemSplash(context, get(context));
+    }
+
+    /**
+     * Android 12+ draws the splash screen itself, before any app code runs, using the night mode it
+     * has on record for the app. Telling the system our choice makes the splash match the app theme
+     * (instead of always following the phone's dark/light setting).
+     */
+    private static void syncSystemSplash(@NonNull Context context, int mode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        UiModeManager ui = context.getSystemService(UiModeManager.class);
+        if (ui == null) return;
+        int sys = mode == MODE_DARK ? UiModeManager.MODE_NIGHT_YES
+                : mode == MODE_LIGHT ? UiModeManager.MODE_NIGHT_NO
+                : UiModeManager.MODE_NIGHT_AUTO; // follow the phone
+        try {
+            ui.setApplicationNightMode(sys);
+        } catch (RuntimeException ignored) {
+            // Some OEM builds don't support per-app night mode; the in-app theme still works.
+        }
     }
 
     /** Saves and applies a new mode. Open activities are recreated once by AppCompat. */
     public static void set(@NonNull Context context, int mode) {
         if (mode == get(context) && prefs(context).contains(KEY_MODE)) return;
         prefs(context).edit().putInt(KEY_MODE, mode).apply();
+        syncSystemSplash(context, mode);
         if (AppCompatDelegate.getDefaultNightMode() != mode) {
             AppCompatDelegate.setDefaultNightMode(mode);
         }

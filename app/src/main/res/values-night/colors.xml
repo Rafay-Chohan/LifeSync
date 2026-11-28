@@ -52,4 +52,13 @@
     <color name="cat_6">#0ca30c</color>
     <color name="cat_7">#9085e9</color>
     <color name="cat_8">#e66767</color>
+    <!-- Slots 9-16: every category has its own colour (validated adjacent pairs, light + dark). -->
+    <color name="cat_9">#1592a8</color>
+    <color name="cat_10">#b8794a</color>
+    <color name="cat_11">#6f84e8</color>
+    <color name="cat_12">#6f9e1c</color>
+    <color name="cat_13">#db5c98</color>
+    <color name="cat_14">#4a97d4</color>
+    <color name="cat_15">#9a8a18</color>
+    <color name="cat_16">#b06bc2</color>
 </resources>

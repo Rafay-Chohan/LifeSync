@@ -18,7 +18,8 @@ public final class Expense {
     @Nullable public final LocalDate date;
     /** Raw stored category text (may be a legacy free-text value). */
     @NonNull public final String categoryRaw;
-    @NonNull public final Category category;
+    /** Built-in or user-created category. */
+    @NonNull public final CategoryRef category;
 
     public Expense(@NonNull String id, @NonNull String name, long amount, @Nullable LocalDate date,
                    @NonNull String categoryRaw) {
@@ -27,18 +28,13 @@ public final class Expense {
         this.amount = amount;
         this.date = date;
         this.categoryRaw = categoryRaw;
-        this.category = Category.fromStored(categoryRaw);
+        this.category = CategoryRef.fromStored(categoryRaw);
     }
 
     @NonNull
     public static Expense from(@NonNull DocumentSnapshot d) {
         return new Expense(d.getId(), Docs.str(d, "name"), Docs.num(d, "amount"),
                 LegacyDates.parseDate(Docs.str(d, "date")), Docs.str(d, "category"));
-    }
-
-    /** Label to show: the known category name, or the original legacy text. */
-    public boolean hasCustomCategory() {
-        return Category.fromStoredOrNull(categoryRaw) == null && !categoryRaw.trim().isEmpty();
     }
 
     @Override

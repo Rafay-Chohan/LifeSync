@@ -288,4 +288,22 @@
     <string name="widget_sign_in">Open LifeSync to sign in</string>
     <string name="widget_of_income">of %1$s</string>
     <string name="widget_no_income">Set your monthly income in Budget</string>
+
+    <!-- 2.0: custom categories -->
+    <string name="category_add">Add category…</string>
+    <string name="category_add_short">Add</string>
+    <string name="category_new_title">New category</string>
+    <string name="category_new_hint">Name, e.g. Pets</string>
+    <string name="category_new_error">Give the category a name</string>
+
+    <!-- 2.0: settings page + home customisation -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_summary">Appearance, home, privacy, reminders</string>
+    <string name="settings_home">Home</string>
+    <string name="settings_home_sub">Choose which cards show on Home. Drag to reorder.</string>
+    <string name="home_customize">Customize home</string>
+    <string name="home_empty_title">Your home is empty</string>
+    <string name="home_empty_body">Pick the cards you want to see.</string>
+    <string name="home_empty_action">Customize</string>
+    <string name="settings_drag_handle">Drag to reorder</string>
 </resources>

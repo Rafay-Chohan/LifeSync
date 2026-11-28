@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.lifesync.core.IncomeMath;
-import com.example.lifesync.data.Category;
+import com.example.lifesync.data.CategoryRef;
 import com.example.lifesync.data.Expense;
 
 import java.time.DayOfWeek;
@@ -21,11 +21,11 @@ import java.util.Map;
 public final class Report {
 
     public static final class CategoryShare {
-        public final Category category;
+        public final CategoryRef category;
         public final long amount;
         public final float share; // 0..1
 
-        CategoryShare(Category category, long amount, float share) {
+        CategoryShare(CategoryRef category, long amount, float share) {
             this.category = category;
             this.amount = amount;
             this.share = share;
@@ -51,7 +51,7 @@ public final class Report {
     @Nullable public final Expense biggest;
     /** Previous period of the same length; null when there was no spending to compare. */
     @Nullable public final Long previousTotal;
-    /** Donut slices: by chart group (small categories folded into Other), in fixed slot order. */
+    /** Donut slices: every category (built-in and custom), built-ins in fixed order then custom A–Z. */
     public final List<CategoryShare> byCategoryFixed;
     /** Every category individually, largest first (breakdown list = legend + table). */
     public final List<CategoryShare> byCategoryRanked;
@@ -92,7 +92,7 @@ public final class Report {
         List<Expense> in = new ArrayList<>();
         long total = 0;
         Expense biggest = null;
-        Map<Category, Long> perCat = new EnumMap<>(Category.class);
+        Map<CategoryRef, Long> perCat = new java.util.LinkedHashMap<>();
         Map<DayOfWeek, Long> perWeekday = new EnumMap<>(DayOfWeek.class);
         java.util.Set<LocalDate> spendDays = new java.util.HashSet<>();
         for (Expense e : all) {
@@ -113,17 +113,14 @@ public final class Report {
             if (e.date != null && !e.date.isBefore(prevFrom) && !e.date.isAfter(prevTo)) prev += e.amount;
         }
 
-        Map<Category, Long> perGroup = new EnumMap<>(Category.class);
-        for (Map.Entry<Category, Long> en : perCat.entrySet()) perGroup.merge(en.getKey().chartGroup(), en.getValue(), Long::sum);
         List<CategoryShare> fixed = new ArrayList<>();
-        for (Category c : Category.values()) { // enum order = chart slot order
-            Long amt = perGroup.get(c);
-            if (amt != null && amt > 0) fixed.add(new CategoryShare(c, amt, total == 0 ? 0 : (float) amt / total));
+        for (Map.Entry<CategoryRef, Long> en : perCat.entrySet()) {
+            if (en.getValue() > 0) fixed.add(new CategoryShare(en.getKey(), en.getValue(), total == 0 ? 0 : (float) en.getValue() / total));
         }
-        List<CategoryShare> ranked = new ArrayList<>();
-        for (Map.Entry<Category, Long> en : perCat.entrySet()) {
-            if (en.getValue() > 0) ranked.add(new CategoryShare(en.getKey(), en.getValue(), total == 0 ? 0 : (float) en.getValue() / total));
-        }
+        fixed.sort((a, b) -> a.category.sortRank() != b.category.sortRank()
+                ? Integer.compare(a.category.sortRank(), b.category.sortRank())
+                : a.category.stored().compareToIgnoreCase(b.category.stored()));
+        List<CategoryShare> ranked = new ArrayList<>(fixed);
         ranked.sort((a, b) -> Long.compare(b.amount, a.amount));
 
         // Trend: daily up to ~2 months, monthly beyond.

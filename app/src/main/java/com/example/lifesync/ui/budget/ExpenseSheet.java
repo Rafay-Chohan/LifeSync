@@ -18,6 +18,8 @@ import com.example.lifesync.core.BaseSheet;
 import com.example.lifesync.core.FriendlyDates;
 import com.example.lifesync.data.BudgetRepository;
 import com.example.lifesync.data.Category;
+import com.example.lifesync.data.CategoryRef;
+import com.example.lifesync.data.Expense;
 import com.example.lifesync.data.Expense;
 import com.example.lifesync.databinding.SheetExpenseBinding;
 import com.google.android.material.datepicker.CalendarConstraints;
@@ -107,33 +109,78 @@ public class ExpenseSheet extends BaseSheet {
         if (editId() == null) b.amount.requestFocus();
     }
 
+    private List<CategoryAdapter.Option> options = new ArrayList<>();
+
+    /**
+     * Built-in categories (A–Z, Other last), then the user's own categories — read from their existing
+     * expenses, so they follow the account to any device — then "+ Add category…".
+     */
     private void setUpCategories(@NonNull String current) {
-        List<CategoryAdapter.Option> options = new ArrayList<>();
-        Category known = Category.fromStoredOrNull(current);
-        if (known == null && !current.trim().isEmpty()) {
-            // Legacy free-text category (older app versions): offered first and kept unless changed.
-            options.add(new CategoryAdapter.Option(current, current, Category.OTHER));
-        }
-        for (Category c : Category.pickerOrder(c -> getString(c.label))) {
-            options.add(new CategoryAdapter.Option(c.stored, getString(c.label), c));
-        }
-        CategoryAdapter adapter = new CategoryAdapter(requireContext(), options);
-        b.category.setAdapter(adapter);
-        b.category.setOnItemClickListener((parent, v, pos, id) -> select(options.get(pos)));
-        for (CategoryAdapter.Option o : options) {
-            if (o.stored.equals(current) || (known == null && current.trim().isEmpty() && o.category == Category.OTHER)) {
-                select(o);
-                break;
+        CategoryRef selected = CategoryRef.fromStored(current);
+        rebuildOptions(selected);
+        b.category.setOnItemClickListener((parent, v, pos, id) -> {
+            CategoryAdapter.Option o = options.get(pos);
+            if (o.isAddAction()) {
+                b.category.setText(selectedLabel, false); // keep showing the current choice
+                askNewCategory();
+            } else {
+                select(o.category);
             }
-        }
+        });
+        select(selected);
     }
 
-    private void select(CategoryAdapter.Option o) {
-        selectedStored = o.stored;
-        b.category.setText(o.label, false);
-        b.categoryLayout.setStartIconDrawable(o.category.icon);
-        b.categoryLayout.setStartIconTintList(ColorStateList.valueOf(
-                ContextCompat.getColor(requireContext(), o.category.color)));
+    private String selectedLabel = "";
+
+    private void rebuildOptions(@Nullable CategoryRef mustInclude) {
+        options = new ArrayList<>();
+        for (Category c : Category.pickerOrder(c -> getString(c.label))) {
+            options.add(new CategoryAdapter.Option(CategoryRef.of(c), getString(c.label)));
+        }
+        java.util.TreeMap<String, CategoryRef> mine = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        List<Expense> all = BudgetRepository.get(requireContext()).expenses().getValue();
+        if (all != null) for (Expense e : all) if (e.category.isCustom()) mine.putIfAbsent(e.category.custom, e.category);
+        if (mustInclude != null && mustInclude.isCustom()) mine.putIfAbsent(mustInclude.custom, mustInclude);
+        for (CategoryRef r : mine.values()) options.add(new CategoryAdapter.Option(r, r.custom));
+        options.add(new CategoryAdapter.Option(null, getString(R.string.category_add)));
+        b.category.setAdapter(new CategoryAdapter(requireContext(), options));
+    }
+
+    private void select(@NonNull CategoryRef ref) {
+        selectedStored = ref.stored();
+        selectedLabel = ref.label(requireContext());
+        b.category.setText(selectedLabel, false);
+        b.categoryLayout.setStartIconDrawable(ref.icon());
+        b.categoryLayout.setStartIconTintList(ColorStateList.valueOf(ref.color(requireContext())));
+    }
+
+    /** Name a new category. It's saved with the expense (plain text), so no separate storage is needed. */
+    private void askNewCategory() {
+        View view = getLayoutInflater().inflate(R.layout.dialog_new_category, null);
+        com.google.android.material.textfield.TextInputLayout layout = view.findViewById(R.id.newCategoryLayout);
+        android.widget.EditText input = view.findViewById(R.id.newCategory);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.category_new_title)
+                .setView(view)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.category_add_short, null)
+                .create();
+        dialog.setOnShowListener(d -> {
+            input.requestFocus();
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String name = input.getText() == null ? "" : input.getText().toString().trim().replaceAll("\\s+", " ");
+                if (name.isEmpty()) { layout.setError(getString(R.string.category_new_error)); return; }
+                CategoryRef ref = CategoryRef.fromStored(name);
+                // Typing an existing name (e.g. "food") just picks that category.
+                rebuildOptions(ref);
+                select(ref);
+                dialog.dismiss();
+            });
+        });
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        }
+        dialog.show();
     }
 
     private void showDate() {

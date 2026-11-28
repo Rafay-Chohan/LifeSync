@@ -155,12 +155,12 @@ class BudgetAdapter extends ListAdapter<BudgetViewModel.Row, RecyclerView.ViewHo
 
         void bind(Expense e) {
             Context c = b.getRoot().getContext();
-            int color = ContextCompat.getColor(c, e.category.color);
-            b.icon.setImageResource(e.category.icon);
+            int color = e.category.color(c);
+            b.icon.setImageResource(e.category.icon());
             b.icon.setImageTintList(ColorStateList.valueOf(color));
             b.iconBg.setBackgroundTintList(ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 0x2E)));
-            b.name.setText(e.name.trim().isEmpty() ? c.getString(e.category.label) : e.name);
-            b.category.setText(e.hasCustomCategory() ? e.categoryRaw : c.getString(e.category.label));
+            b.name.setText(e.name.trim().isEmpty() ? e.category.label(c) : e.name);
+            b.category.setText(e.category.label(c));
             b.amount.setText(Money.format(e.amount));
         }
     }

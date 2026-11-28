@@ -5,33 +5,34 @@ import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Filter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 
 import com.example.lifesync.R;
-import com.example.lifesync.data.Category;
+import com.example.lifesync.core.NoFilterAdapter;
+import com.example.lifesync.data.CategoryRef;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.List;
 
-/** Dropdown rows with the category's icon. Never filters (the field isn't typed into). */
-class CategoryAdapter extends ArrayAdapter<CategoryAdapter.Option> {
+/** Dropdown rows with each category's icon and colour, plus a final "+ Add category…" row. */
+class CategoryAdapter extends NoFilterAdapter<CategoryAdapter.Option> {
 
-    /** A picker option: a known category, or a legacy free-text value kept as-is. */
+    /** A category to pick, or (category == null) the "add a new one" action. */
     static final class Option {
-        @NonNull final String stored;
+        @Nullable final CategoryRef category;
         @NonNull final String label;
-        @NonNull final Category category;
 
-        Option(@NonNull String stored, @NonNull String label, @NonNull Category category) {
-            this.stored = stored;
-            this.label = label;
+        Option(@Nullable CategoryRef category, @NonNull String label) {
             this.category = category;
+            this.label = label;
+        }
+
+        boolean isAddAction() {
+            return category == null;
         }
 
         @NonNull
@@ -53,28 +54,18 @@ class CategoryAdapter extends ArrayAdapter<CategoryAdapter.Option> {
                 : LayoutInflater.from(getContext()).inflate(R.layout.item_category_option, parent, false);
         Option o = options.get(position);
         ImageView icon = v.findViewById(R.id.icon);
-        icon.setImageResource(o.category.icon);
-        icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(getContext(), o.category.color)));
-        ((TextView) v.findViewById(R.id.label)).setText(o.label);
+        TextView label = v.findViewById(R.id.label);
+        label.setText(o.label);
+        if (o.isAddAction()) {
+            int primary = MaterialColors.getColor(v, androidx.appcompat.R.attr.colorPrimary);
+            icon.setImageResource(R.drawable.ic_add_outline);
+            icon.setImageTintList(ColorStateList.valueOf(primary));
+            label.setTextColor(primary);
+        } else {
+            icon.setImageResource(o.category.icon());
+            icon.setImageTintList(ColorStateList.valueOf(o.category.color(getContext())));
+            label.setTextColor(MaterialColors.getColor(v, com.google.android.material.R.attr.colorOnSurface));
+        }
         return v;
-    }
-
-    @NonNull
-    @Override
-    public Filter getFilter() {
-        return new Filter() {
-            @Override
-            protected FilterResults performFiltering(CharSequence constraint) {
-                FilterResults r = new FilterResults();
-                r.values = options;
-                r.count = options.size();
-                return r;
-            }
-
-            @Override
-            protected void publishResults(CharSequence constraint, FilterResults results) {
-                notifyDataSetChanged();
-            }
-        };
     }
 }

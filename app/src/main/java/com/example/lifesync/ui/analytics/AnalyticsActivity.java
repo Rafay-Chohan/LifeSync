@@ -211,7 +211,7 @@ public class AnalyticsActivity extends AppCompatActivity {
             @Override
             public void onValueSelected(Entry e, Highlight h) {
                 Report.CategoryShare s = (Report.CategoryShare) e.getData();
-                setDonutCenter(getString(s.category.label), Money.format(s.amount));
+                setDonutCenter(s.category.label(AnalyticsActivity.this), Money.format(s.amount));
             }
 
             @Override
@@ -236,8 +236,8 @@ public class AnalyticsActivity extends AppCompatActivity {
         List<PieEntry> entries = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
         for (Report.CategoryShare s : r.byCategoryFixed) {
-            entries.add(new PieEntry(s.amount, getString(s.category.label), s));
-            colors.add(ContextCompat.getColor(this, s.category.color));
+            entries.add(new PieEntry(s.amount, s.category.label(this), s));
+            colors.add(s.category.color(this));
         }
         PieDataSet set = new PieDataSet(entries, "");
         set.setColors(colors);
@@ -255,9 +255,9 @@ public class AnalyticsActivity extends AppCompatActivity {
         LayoutInflater inf = getLayoutInflater();
         for (Report.CategoryShare s : r.byCategoryRanked) {
             View row = inf.inflate(R.layout.item_analytics_category, b.categoryList, false);
-            int color = ContextCompat.getColor(this, s.category.color);
+            int color = s.category.color(this);
             row.findViewById(R.id.swatch).setBackgroundTintList(ColorStateList.valueOf(color));
-            ((TextView) row.findViewById(R.id.name)).setText(s.category.label);
+            ((TextView) row.findViewById(R.id.name)).setText(s.category.label(this));
             ((TextView) row.findViewById(R.id.amount)).setText(Money.format(s.amount));
             ((TextView) row.findViewById(R.id.percent)).setText(Math.round(s.share * 100) + "%");
             LinearProgressIndicator bar = row.findViewById(R.id.bar);
@@ -360,10 +360,10 @@ public class AnalyticsActivity extends AppCompatActivity {
         for (Expense e : r.top) {
             View row = getLayoutInflater().inflate(R.layout.item_analytics_line, b.topList, false);
             ImageView icon = row.findViewById(R.id.icon);
-            icon.setImageResource(e.category.icon);
-            icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, e.category.color)));
-            ((TextView) row.findViewById(R.id.primary)).setText(e.name.trim().isEmpty() ? getString(e.category.label) : e.name);
-            String cat = e.hasCustomCategory() ? e.categoryRaw : getString(e.category.label);
+            icon.setImageResource(e.category.icon());
+            icon.setImageTintList(ColorStateList.valueOf(e.category.color(this)));
+            ((TextView) row.findViewById(R.id.primary)).setText(e.name.trim().isEmpty() ? e.category.label(this) : e.name);
+            String cat = e.category.label(this);
             ((TextView) row.findViewById(R.id.secondary)).setText(FriendlyDates.day(this, e.date) + " · " + cat);
             ((TextView) row.findViewById(R.id.value)).setText(Money.format(e.amount));
             b.topList.addView(row);
@@ -374,7 +374,7 @@ public class AnalyticsActivity extends AppCompatActivity {
         List<String> lines = new ArrayList<>();
         if (!r.byCategoryRanked.isEmpty() && r.byCategoryRanked.size() > 1) {
             Report.CategoryShare top = r.byCategoryRanked.get(0);
-            lines.add(getString(R.string.insight_top_category, getString(top.category.label), Math.round(top.share * 100)));
+            lines.add(getString(R.string.insight_top_category, top.category.label(this), Math.round(top.share * 100)));
         }
         if (r.busiestWeekday != null) {
             lines.add(getString(R.string.insight_busiest_day,
@@ -383,7 +383,7 @@ public class AnalyticsActivity extends AppCompatActivity {
         long bigShare = r.total > 0 && r.biggest != null ? Math.round(r.biggest.amount * 100.0 / r.total) : 0;
         long topShare = r.byCategoryRanked.isEmpty() ? -1 : Math.round(r.byCategoryRanked.get(0).share * 100);
         if (r.biggest != null && r.count > 1 && bigShare != topShare) { // avoid repeating the category insight
-            String name = r.biggest.name.trim().isEmpty() ? getString(r.biggest.category.label) : r.biggest.name;
+            String name = r.biggest.name.trim().isEmpty() ? r.biggest.category.label(this) : r.biggest.name;
             lines.add(getString(R.string.insight_big_expense, name, Math.round(r.biggest.amount * 100.0 / r.total)));
         }
         if (r.noSpendDays > 0) lines.add(getString(R.string.insight_no_spend_days, r.noSpendDays));
